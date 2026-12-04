@@ -173,3 +173,5 @@ this.modules = {
 ```
 
 Only `enabled` and `settings` are supported, and the value must be a literal. Settings in the application's `boxlang.json` take precedence.
+
+A module's `modules/` folder may hold source folders and ready-made `.bxb` bundles. `matchbox --build-module` compiles the whole tree, to any depth, into one bundle. `this.modules` overrides apply to source children; a prebuilt child bundle keeps the settings it was built with. See [Shipping a Module](shipping-modules.md#nested-modules) (*added in 0.14.0*).

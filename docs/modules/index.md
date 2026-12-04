@@ -90,6 +90,7 @@ MatchBox discovers modules before your program starts, configures them in depend
 | [Native Plugins](native/index.md) | Write a Rust backend with the Plugin SDK |
 | [Dual Modules](dual-modules.md) | One package for the JVM and MatchBox |
 | [Packaging and Publishing](packaging-publishing.md) | Build artifacts, zip and publish to ForgeBox |
+| [Shipping a Module](shipping-modules.md) | Compile a module to a sourceless `.bxb` bundle that an app loads after it was built |
 | [JVM Differences](jvm-differences.md) | What MatchBox modules support today |
 | [Troubleshooting](troubleshooting.md) | Common errors and fixes |
 

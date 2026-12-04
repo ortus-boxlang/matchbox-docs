@@ -11,6 +11,7 @@ For install commands and download locations, see [releases and downloads](../rel
 
 | Version | Date | Highlights |
 | --- | --- | --- |
+| [0.14.0](v0-14-0.md) | Unreleased | Module bundles (`.bxb`): install compiled modules into a finished native app, module resources, and modules in WebAssembly. |
 | [0.12.0](v0-12-0.md) | 2026-10-22 | BoxLang CLI argument parity (breaking: options go before the script), `DateTimeFormat` parity, `--eval`, SQLite datasources, and a large batch of language fixes. |
 | [0.11.0](v0-11-0.md) | 2026-10-02 | Hundreds of new BIFs, async APIs, watcher lifecycle, ESP32 HID, non-blocking HTTP, and one full CLI per platform. |
 | [0.10.2](v0-10-2.md) | 2026-09-24 | Patch release: default IO, HTTP, crypto and CLI BIFs in standalone runner stubs. |
