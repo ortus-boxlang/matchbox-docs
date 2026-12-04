@@ -85,6 +85,16 @@ Build the JVM package as usual, then add the native artifacts to it:
 
 bx-image does steps 2 and 3 with a small script that Gradle calls before zipping. See [Packaging and Publishing](packaging-publishing.md).
 
+## Ship it as a compiled bundle
+
+The zip above carries the BoxLang parts as source. To let users add the MatchBox backend to an app that is already built, build a `.bxb` bundle from the unpacked package for each target. The bundle holds the compiled `ModuleConfig.bx` and BIFs and the prebuilt library, with its SHA-256 checked at build and at load:
+
+```sh
+matchbox --build-module bx-image --target aarch64-apple-darwin --output bx-image-1.2.0-aarch64-apple-darwin.bxb
+```
+
+See [Shipping a Module](shipping-modules.md) (*added in 0.14.0*).
+
 ## Example
 
 [bx-image](https://github.com/ortus-boxlang/bx-image) is a dual module. Its MatchBox backend reads PNG, JPEG, GIF, WebP and SVG with the Rust `image` and `resvg` crates, and returns pixel rows as nested arrays through the [collections capability](native/sdk-reference.md#capabilities).

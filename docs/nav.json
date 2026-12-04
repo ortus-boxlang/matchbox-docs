@@ -227,6 +227,7 @@
       },
       "modules/dual-modules.md",
       "modules/packaging-publishing.md",
+      "modules/shipping-modules.md",
       "modules/jvm-differences.md",
       "modules/troubleshooting.md"
     ]
@@ -291,6 +292,7 @@
         "path": "reference/release-history/index.md",
         "icon": "phosphor-duotone:clock-counter-clockwise",
         "children": [
+          "reference/release-history/v0-14-0.md",
           "reference/release-history/v0-12-0.md",
           "reference/release-history/v0-11-0.md",
           "reference/release-history/v0-10-2.md",

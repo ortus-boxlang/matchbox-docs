@@ -22,6 +22,8 @@ MatchBox follows BoxLang's module system: the same package layout, `ModuleConfig
 | `java:` classes | The real Java classes | [Class providers](capabilities/class-providers.md) |
 | Services, schedulers, cache providers, JDBC drivers | Yes | No |
 | Hot reload, `boxModuleReload()` | Yes | No: it throws |
+| Compiled single-file modules | JAR in `modules/` | `.bxb` bundle, built with `--build-module` (0.14.0) |
+| Module files read at run time | Classpath resources in the JAR | `resources/` folder, read with `resourceRead( "path@module" )` (0.14.0) |
 
 ## What is the same
 
@@ -35,6 +37,10 @@ MatchBox discovers modules before the program starts, and native binaries embed 
 
 - `this.enabled`, `this.dependencies` and `this.modules` must be literal values.
 - There is no hot reload. Native libraries stay loaded for the life of the process.
+
+### Compiled bundles are MatchBox only
+
+BoxLang loads a module from a folder or a JAR. MatchBox loads a folder, or a `.bxb` bundle: compiled MatchBox bytecode, sourceless, tied to the MatchBox version that built it. A bundle does not run on the JVM, so publish the normal module zip for BoxLang and the bundle as an extra MatchBox download. Module names are one flat registry in both, so two bundles with the same module name cannot be loaded together. See [Shipping a Module](shipping-modules.md).
 
 ### Services are a subset
 

@@ -153,3 +153,4 @@ matchbox --module ../greeter app.bxs
 - [Capabilities](capabilities/index.md): BIFs, components, interceptors and class providers.
 - [Native Plugins](native/index.md): add Rust when you need it.
 - [Packaging and Publishing](packaging-publishing.md): share the module on ForgeBox.
+- [Shipping a Module](shipping-modules.md): compile it to a `.bxb` bundle that apps load after they were built.

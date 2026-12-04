@@ -125,5 +125,18 @@ matchbox --module ../greeter --target native --output app app.bxs
 
 The same applies to `.bxb` bytecode built with `--build`. A module with a native plugin needs an artifact for the target platform. See [Native Plugins](native/index.md).
 
+### Add modules after the app is built
+
+To let users install modules into a finished native app, build the app with a modules home and ship each module as a compiled `.bxb` bundle. The app loads every bundle in that folder at startup, with no compiler and no rebuild:
+
+```sh
+matchbox --build-module ../greeter --output greeter.bxb
+matchbox --target native --modules-home myapp/modules --output app app.bxs
+cp greeter.bxb ~/.config/myapp/modules/
+./app
+```
+
+*Added in 0.14.0.* See [Shipping a Module](shipping-modules.md).
+
 !!! note "Targets"
     Native plugins are prebuilt desktop libraries. Pure BoxLang modules work wherever MatchBox runs; modules with native plugins currently target desktop operating systems, not ESP32 or WebAssembly.

@@ -6,6 +6,8 @@ icon: phosphor-duotone:upload-simple
 
 A published module is a zip of the module folder. For a pure BoxLang module, that is the source. For a module with a native plugin, the zip also holds one prebuilt library per target, and `box.json` lists them.
 
+A module can also ship as a compiled `.bxb` bundle, a single sourceless file that an app loads after it was built. The ForgeBox zip stays the source package so the same module installs on the JVM; the bundle is an extra, MatchBox-only download. See [Shipping a Module](shipping-modules.md) (*added in 0.14.0*).
+
 ## Pure BoxLang modules
 
 There is nothing to build. Zip the folder and publish it:
@@ -88,6 +90,16 @@ matchbox --module build/module tests/run.bxs
 matchbox --module build/module --target native --output run tests/run.bxs && ./run
 ```
 
+## Compiled bundles
+
+Build a bundle from the package folder and attach it to your release next to the zip:
+
+```sh
+matchbox --build-module build/module --output bx-stats-1.0.0-x86_64-unknown-linux-gnu.bxb --target x86_64-unknown-linux-gnu
+```
+
+A module with a native plugin needs one bundle per target, because the bundle carries that target's library. A pure BoxLang bundle is the same file everywhere. A bundle loads only in the MatchBox version that built it, so build one per MatchBox release you support. Source text and build paths are stripped, and `resources/` is packed. Details are in [Shipping a Module](shipping-modules.md).
+
 ## Publish to ForgeBox
 
 Modules are published on [ForgeBox](https://forgebox.io) like any BoxLang module. Set `type` to `boxlang-modules`, and point `location` at your zip:
@@ -130,3 +142,4 @@ bx-module install bx-stats --local
 - [ ] The package contains no Rust source or `target/` folder.
 - [ ] Tests pass with `--module build/module`, interpreted and as a native binary.
 - [ ] For a dual module, the same test script passes on the JVM.
+- [ ] If you ship bundles: one per target and MatchBox version, built from the package folder, and tested in an app built with `--modules-home`.
