@@ -140,7 +140,7 @@ disk.set( "Report", { rows: 12 } );
 
 ## Eviction and reaping
 
-Eviction does not happen when you call `set`. It happens in `reap()`, which first removes expired entries and then, when the cache holds `maxObjects` entries or more, removes up to `evictCount` entries that are not eternal, chosen by the policy.
+A cache reaps itself every `reapFrequency` seconds, and you can call `reap()` yourself. Eviction does not happen when you call `set`. It happens in a reap, which first removes expired entries and then, when the cache holds `maxObjects` entries or more, removes up to `evictCount` entries that are not eternal, chosen by the policy.
 
 ```boxlang
 small.reap();
@@ -160,7 +160,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 
 ## What is different from BoxLang
 
-- **No timer yet.** The JVM runs `reap()` every `reapFrequency` seconds. MatchBox does not yet, so call `reap()` when you want expired entries removed and eviction to run.
+- **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
 - **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
 - **Not available yet:** cache events, the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider` and `removeProvider`.
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
