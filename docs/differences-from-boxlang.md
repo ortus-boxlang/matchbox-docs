@@ -44,7 +44,7 @@ The JVM runtime has direct access to Java libraries and the broader JVM ecosyste
 - [Java interop](reference/language/java-interop.md) is experimental and is not available in the browser.
 - [Web development](building-and-deploying/web-server.md) provides templates, routes and request scopes on server builds.
 - [Database access](reference/language/query-and-data.md) depends on the build and driver.
-- [Caching](reference/language/caching.md) follows BoxLang's cache API. There is no timer for `reap()` yet, no file or database store, and no soft-reference store (`ConcurrentSoftReferenceStore` behaves like `ConcurrentStore`).
+- [Caching](reference/language/caching.md) follows BoxLang's cache API. There is no timer for `reap()` yet, no file or database store, and no soft-reference store (`ConcurrentSoftReferenceStore` behaves like `ConcurrentStore`). On the web server one cache is shared by every worker and it holds copies, so an object you change after `set` or `get` is not changed in the cache.
 
 The browser playground runs locally without files, networking, Java or JIT. It is useful for learning the language, not for testing every host integration.
 

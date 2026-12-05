@@ -21,7 +21,7 @@ println( c.get( "missing" ).orElse( "none" ) );   // none
 ## Keys and values
 
 - Keys are strings and ignore case: `"User:1"` and `"user:1"` are the same entry. `getKeys()` shows the spelling the key was first stored with.
-- A value is stored by reference, not copied. If you change a struct after `set`, the cached struct changes too.
+- A value is stored by reference, not copied. If you change a struct after `set`, the cached struct changes too. The one exception is the web server, see [The server shares one cache](#the-server-shares-one-cache).
 - `get` returns an `Attempt`. A key that is missing, expired, or holds `null` gives an empty attempt.
 
 An `Attempt` has `isPresent()`, `isEmpty()`, `get()`, `orElse( value )`, `orElseGet( function )`, `ifPresent( function )`, `ifEmpty( function )` and `map( function )`. `get()` on an empty attempt fails with `Attempt is empty`.
@@ -126,6 +126,17 @@ Eviction does not happen when you call `set`. It happens in `reap()`, which firs
 small.reap();
 println( small.getStats().evictionCount() );
 ```
+
+## The server shares one cache
+
+The web server runs several workers and applications, and each has its own memory, so a cached object cannot be shared by reference. Instead the server keeps one cache for the whole process and stores copies:
+
+- Every worker and application sees the same entries. `clearAll()` clears them for everyone.
+- `get` returns a new copy each time. Change the copy, then `set` it again if you want the change kept.
+- A change made to a value after `set` is not stored.
+- Only plain data can be cached: strings, numbers, booleans, dates, binary, and arrays and structs of those. `set` fails with `A shared cache can only hold plain data, not a function, an object or another value.` for a function, a class instance or a native handle, and for a value that contains itself.
+
+The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and keep the object itself, as BoxLang does.
 
 ## What is different from BoxLang
 
