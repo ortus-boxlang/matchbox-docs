@@ -147,6 +147,28 @@ small.reap();
 println( small.getStats().evictionCount() );
 ```
 
+## Events
+
+A cache announces what happens to it, and you listen with `boxRegisterInterceptor( function, state )`.
+
+```boxlang
+boxRegisterInterceptor( ( data ) => println( "stored " & data.key ), "afterCacheElementInsert" );
+cache().set( "a", 1 );   // stored a
+```
+
+| Event | Data |
+| --- | --- |
+| `afterCacheElementInsert` | `cache`, `key`, `entry` |
+| `afterCacheElementUpdated` | `cache`, `key`, `oldEntry` (an attempt holding the old value), `newEntry` |
+| `beforeCacheElementRemoved` | `cache`, `key` |
+| `afterCacheElementRemoved` | `cache`, `key`, `cleared` |
+| `afterCacheClearAll` | `cache`, and `filter` when a filter was used |
+| `afterCacheRegistration` | `cacheService`, `cache` |
+| `beforeCacheShutdown`, `afterCacheShutdown`, `beforeCacheRemoval` | `cacheService`, `cache` |
+| `afterCacheRemoval` | `cacheService`, `cacheName` |
+
+`entry` and `newEntry` have `value()` (an attempt), `key()`, `hits()`, `timeout()`, `isEternal()`, `metadata()` and `toStruct()`. Removals made by an expiring entry or a reap are announced too. `clearQuiet` announces nothing. MatchBox announces a call's events when the call ends, in the order they happened, so a `beforeCacheElementRemoved` listener runs after the entry is already gone.
+
 ## The server shares one cache
 
 The web server runs several workers and applications, and each has its own memory, so a cached object cannot be shared by reference. Instead the server keeps one cache for the whole process and stores copies:
@@ -162,7 +184,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 
 - **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
 - **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
-- **Not available yet:** cache events, the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider` and `removeProvider`.
+- **Not available yet:** the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
 - **Regular expressions** use Rust's syntax, as described under Filters.
