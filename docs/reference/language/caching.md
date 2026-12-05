@@ -114,7 +114,7 @@ println( cacheNames() );           // default, small, and BoxLang's internal cac
 | `resetTimeoutOnAccess` | `false` | Whether a read restarts the entry's lifetime |
 | `objectStore` | `ConcurrentStore` | `ConcurrentStore`, `ConcurrentSoftReferenceStore` or `BlackHoleStore` |
 | `reapFrequency` | `120` | Seconds between reaps |
-| `freeMemoryPercentageThreshold` | `0` | Evict when free memory is at or below this percentage. `0` is off |
+| `freeMemoryPercentageThreshold` | `0` | A reap evicts when the machine's free memory is at or below this percentage. `0` is off |
 
 Values are cast the way BoxLang casts them. `"7"`, `7.0` and `"1e2"` are fine for a number; `7.5` fails with `Can't cast [7.5] to a int.` Booleans accept `true`, `false`, `yes`, `no` and any number. Properties MatchBox does not know stay strings.
 
@@ -132,6 +132,6 @@ println( small.getStats().evictionCount() );
 - **No timer yet.** The JVM runs `reap()` every `reapFrequency` seconds. MatchBox does not yet, so call `reap()` when you want expired entries removed and eviction to run.
 - **Stores.** `ConcurrentStore` and `BlackHoleStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `FileSystemStore` and `JDBCStore` are not available yet.
 - **Not available yet:** cache events, the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider` and `removeProvider`.
-- **Free memory.** `freeMemoryPercentageThreshold` needs a way to read free memory, which MatchBox does not have yet, so it has no effect.
+- **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
 - **Regular expressions** use Rust's syntax, as described under Filters.
