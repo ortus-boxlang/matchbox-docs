@@ -112,11 +112,31 @@ println( cacheNames() );           // default, small, and BoxLang's internal cac
 | `defaultLastAccessTimeout` | `1800` | Seconds of idleness, used when `set` gets none |
 | `useLastAccessTimeouts` | `true` | Whether `reap()` removes idle entries |
 | `resetTimeoutOnAccess` | `false` | Whether a read restarts the entry's lifetime |
-| `objectStore` | `ConcurrentStore` | `ConcurrentStore`, `ConcurrentSoftReferenceStore` or `BlackHoleStore` |
+| `objectStore` | `ConcurrentStore` | `ConcurrentStore`, `ConcurrentSoftReferenceStore`, `BlackHoleStore` or `FileSystemStore` |
+| `directory` | none | The folder of a `FileSystemStore`. It is created when missing |
 | `reapFrequency` | `120` | Seconds between reaps |
 | `freeMemoryPercentageThreshold` | `0` | A reap evicts when the machine's free memory is at or below this percentage. `0` is off |
 
 Values are cast the way BoxLang casts them. `"7"`, `7.0` and `"1e2"` are fine for a number; `7.5` fails with `Can't cast [7.5] to a int.` Booleans accept `true`, `false`, `yes`, `no` and any number. Properties MatchBox does not know stay strings.
+
+## Keeping a cache on disk
+
+With `objectStore: "FileSystemStore"` every entry is a file in `directory`, so the cache survives a restart and can be shared by programs that use the same folder.
+
+```boxlang
+disk = cacheService().createCache( "disk", "BoxCacheProvider", {
+    objectStore : "FileSystemStore",
+    directory   : "/var/cache/myapp"
+} );
+disk.set( "Report", { rows: 12 } );
+```
+
+- Files are named after the lower-case key, `report.cache`, with characters a file name cannot hold written as `%XX` (`a/b` is `a%2Fb.cache`). `getKeys()` returns the keys in lower case.
+- Only plain data can be stored: strings, numbers, booleans, dates, binary, and arrays and structs of those. `get` returns a fresh copy each time.
+- A file that cannot be read counts as a missing entry, and the next `set` replaces it.
+- `clearAll()` empties the whole folder, including files that are not cache entries. Use a folder of its own.
+- The file format is MatchBox's own. BoxLang on the JVM cannot read these files, and MatchBox cannot read BoxLang's.
+- Not available in the browser or on ESP32.
 
 ## Eviction and reaping
 
@@ -141,7 +161,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 ## What is different from BoxLang
 
 - **No timer yet.** The JVM runs `reap()` every `reapFrequency` seconds. MatchBox does not yet, so call `reap()` when you want expired entries removed and eviction to run.
-- **Stores.** `ConcurrentStore` and `BlackHoleStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `FileSystemStore` and `JDBCStore` are not available yet.
+- **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
 - **Not available yet:** cache events, the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider` and `removeProvider`.
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
