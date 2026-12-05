@@ -147,6 +147,22 @@ small.reap();
 println( small.getStats().evictionCount() );
 ```
 
+## Caches of an application
+
+An `Application.bx` can declare caches that belong to the application.
+
+```boxlang
+class {
+    this.name = "shop";
+    this.caches = {
+        default : { properties : { maxObjects : 500 } },
+        prices  : { provider : "BoxCache", properties : { defaultTimeout : 60 } }
+    };
+}
+```
+
+They are created when the application starts, named `shop:default` and `shop:prices`, and shut down when it ends. Inside the application `cache()` is `shop:default`, and `cache( "prices" )` finds `shop:prices`. A name the application did not declare falls back to the global cache of that name, like `bxSessions`. `cacheService().getCache( "default" )` is not application-aware and still returns the global one. A program needs an `Application.bx` with a `this.name` next to it (or the web server) for this; the AWS Lambda and ESP32 runners do not create them yet.
+
 ## Events
 
 A cache announces what happens to it, and you listen with `boxRegisterInterceptor( function, state )`.
@@ -184,7 +200,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 
 - **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
 - **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
-- **Not available yet:** the `bx:cache` component, application-scoped `caches` settings, `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
+- **Not available yet:** the `bx:cache` component, `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
 - **Regular expressions** use Rust's syntax, as described under Filters.
