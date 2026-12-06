@@ -36,7 +36,17 @@ Functions such as `queryAddRow`, `queryGetCell`, `querySetCell` and `queryColumn
 
 ## Datasources
 
-Register a datasource, then pass its name to `queryExecute`. MatchBox provides SQLite and PostgreSQL drivers.
+Register a datasource, then pass its name to `queryExecute`. MatchBox has five drivers built in, so no module is needed for any of them.
+
+| `driver` | Database | Default port | Notes |
+| --- | --- | --- | --- |
+| `sqlite` | SQLite | none | `database` is a file, `:memory:` (private) or `memory:name` (shared by every connection). |
+| `postgresql` | PostgreSQL | 5432 | |
+| `mysql` | MySQL | 3306 | `protocol` (`loadbalance`, `replication`) is refused: client side balancing needs the JDBC driver. |
+| `mariadb` | MariaDB | 3306 | `protocol` (`failover`, `loadbalance`, `replication`, `sequential`) is refused, as above. |
+| `mssql` | Microsoft SQL Server | 1433 | `instanceName` selects a named instance, and the port is then optional. `trustServerCertificate` defaults to `true`. |
+
+The settings are `driver`, `host` (default `localhost`), `port`, `database` (required), `username`, `password` and `maxConnections` (default 10). They match the database modules of BoxLang on the JVM (same names, defaults and error messages), so one datasource definition works on BoxLang and on MatchBox. MatchBox has no JDBC, so `custom` URL parameters are ignored.
 
 ```boxlang
 datasourceRegister( "main", {
@@ -51,7 +61,20 @@ people = queryExecute(
 );
 ```
 
-The example assumes the database has a `people` table. Use query parameters rather than joining user input into SQL. Datasources can also be declared in [`matchbox.toml`](../configuration.md#matchboxtoml).
+The example assumes the database has a `people` table. Use query parameters rather than joining user input into SQL.
+
+A datasource can also be declared in an `Application.bx`, as on BoxLang, and is registered while the application runs:
+
+```boxlang
+class {
+    this.name = "myapp";
+    this.datasources = {
+        main : { driver: "mariadb", host: "db.internal", database: "app", username: "app", password: "secret" }
+    };
+}
+```
+
+Or in [`matchbox.toml`](../configuration.md#matchboxtoml). A binary column (`BLOB`, `BYTEA`, `VARBINARY`) reads as `null` in a query result, because a script has no byte value for it yet. The cache's `JDBCStore` stores its entries in one and is not affected.
 
 ## Transactions and query of queries
 
