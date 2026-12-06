@@ -163,6 +163,34 @@ class {
 
 They are created when the application starts, named `shop:default` and `shop:prices`, and shut down when it ends. Inside the application `cache()` is `shop:default`, and `cache( "prices" )` finds `shop:prices`. A name the application did not declare falls back to the global cache of that name, like `bxSessions`. `cacheService().getCache( "default" )` is not application-aware and still returns the global one. A program needs an `Application.bx` with a `this.name` next to it (or the web server) for this; the AWS Lambda and ESP32 runners do not create them yet.
 
+## The bx:cache component
+
+In templates and scripts, `bx:cache` caches the output of its body, or single values.
+
+```boxlang
+bx:cache timespan="0.5" {
+    writeOutput( expensiveReport() );    // runs once, then comes from the cache for half a day
+}
+
+bx:cache action="put" key="greeting" value="hello" timespan="1";
+bx:cache action="get" key="greeting" name="greeting";
+bx:cache action="delete" key="greeting";
+```
+
+| Attribute | Meaning |
+| --- | --- |
+| `action` | `cache` (the default, also `optimal` and `content`), `put`, `get`, `delete` or `flush` |
+| `key`, `id` | The key. Required for `put` and `get`. Adds to the automatic key of a body |
+| `value` | What `put` stores. Without it the output of the body is stored |
+| `name` | The variable `get` sets |
+| `cacheName` | The cache to use, an application cache first. Without it the default cache |
+| `directory` | A folder: uses a file cache of that folder, created when needed |
+| `timespan`, `idleTime` | Days. Without `timespan`, `idleTime` is used for both. Without either the entry never expires |
+| `throwOnError` | Fail instead of ignoring errors of `put`, `delete` and `flush` |
+| `stripWhitespace` | Trim a string result |
+
+Each `bx:cache` tag around a body has an entry of its own, so two tags never share output. `get` on a key that is not there fails with `Attempt is empty`. `clientcache` and `servercache` fail with `The specified cache action [...] is is not valid in the current runtime` (the doubled word is BoxLang's), since nothing in MatchBox handles them. Errors are `Application` exceptions, and an unknown `action` is a `BoxValidationException`.
+
 ## Events
 
 A cache announces what happens to it, and you listen with `boxRegisterInterceptor( function, state )`.
@@ -200,7 +228,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 
 - **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
 - **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
-- **Not available yet:** the `bx:cache` component, `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
+- **Not available yet:** `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
 - **Regular expressions** use Rust's syntax, as described under Filters.
