@@ -112,8 +112,11 @@ println( cacheNames() );           // default, small, and BoxLang's internal cac
 | `defaultLastAccessTimeout` | `1800` | Seconds of idleness, used when `set` gets none |
 | `useLastAccessTimeouts` | `true` | Whether `reap()` removes idle entries |
 | `resetTimeoutOnAccess` | `false` | Whether a read restarts the entry's lifetime |
-| `objectStore` | `ConcurrentStore` | `ConcurrentStore`, `ConcurrentSoftReferenceStore`, `BlackHoleStore` or `FileSystemStore` |
+| `objectStore` | `ConcurrentStore` | `ConcurrentStore`, `ConcurrentSoftReferenceStore`, `BlackHoleStore`, `FileSystemStore` or `JDBCStore` |
 | `directory` | none | The folder of a `FileSystemStore`. It is created when missing |
+| `datasource` | none | The datasource of a `JDBCStore`. Required |
+| `table` | `boxlang_cache` | The table of a `JDBCStore` |
+| `autoCreate` | `true` | Whether a `JDBCStore` creates the table when it is missing |
 | `reapFrequency` | `120` | Seconds between reaps |
 | `freeMemoryPercentageThreshold` | `0` | A reap evicts when the machine's free memory is at or below this percentage. `0` is off |
 
@@ -222,12 +225,33 @@ The web server runs several workers and applications, and each has its own memor
 - A change made to a value after `set` is not stored.
 - Only plain data can be cached: strings, numbers, booleans, dates, binary, and arrays and structs of those. `set` fails with `A shared cache can only hold plain data, not a function, an object or another value.` for a function, a class instance or a native handle, and for a value that contains itself.
 
+## Keeping a cache in a database
+
+With `objectStore: "JDBCStore"` every entry is a row of a table in a [datasource](query-and-data.md#datasources), so several processes and machines can share one cache and it survives restarts.
+
+```boxlang
+datasourceRegister( "main", { driver: "postgresql", host: "db.internal", database: "app", username: "app", password: "secret" } );
+shared = cacheService().createCache( "shared", "BoxCacheProvider", {
+    objectStore : "JDBCStore",
+    datasource  : "main",
+    table       : "app_cache"
+} );
+shared.set( "Report", { rows: 12 } );
+```
+
+- Works on SQLite, PostgreSQL, MySQL, MariaDB and SQL Server. The table is created when missing: `objectKey` (the lower-case key, the primary key), `objectValue` (the entry as bytes), and `hits`, `created`, `lastAccessed`, `timeout` and `lastAccessTimeout`.
+- Keys are case-insensitive and `getKeys()` returns them in lower case. The entry keeps the spelling of its last `set`.
+- Only plain data can be stored, like `FileSystemStore`, and `get` returns a fresh copy each time. The row format is MatchBox's own: BoxLang on the JVM cannot read these tables and MatchBox cannot read BoxLang's.
+- Hit counts and access times are written to the row on every `get`, so another process sees them. `table` must be a plain name (letters, digits, `_` and `.`).
+- The datasource must be registered before the cache is created, and `this.datasources` of an application is registered first. Not available in the browser or on ESP32.
+- BoxLang's own `JDBCStore` does not create its table on SQLite, and reports a hit count of 0 from `getCachedObjectMetadata()` because it reads the entry back from the serialized object, not from the columns. MatchBox does both.
+
 The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and keep the object itself, as BoxLang does.
 
 ## What is different from BoxLang
 
 - **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
-- **Stores.** `ConcurrentStore`, `BlackHoleStore` and `FileSystemStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure. `JDBCStore` is not available yet.
+- **Stores.** `ConcurrentStore`, `BlackHoleStore`, `FileSystemStore` and `JDBCStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure.
 - **Not available yet:** `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
