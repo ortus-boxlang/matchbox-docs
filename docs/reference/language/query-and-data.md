@@ -46,7 +46,7 @@ Register a datasource, then pass its name to `queryExecute`. MatchBox has five d
 | `mariadb` | MariaDB | 3306 | `protocol` (`failover`, `loadbalance`, `replication`, `sequential`) is refused, as above. |
 | `mssql` | Microsoft SQL Server | 1433 | `instanceName` selects a named instance, and the port is then optional. `trustServerCertificate` defaults to `true`. |
 
-The settings are `driver`, `host` (default `localhost`), `port`, `database` (required), `username`, `password` and `maxConnections` (default 10). They and their defaults and error messages are those of the [Ortus database modules](https://github.com/ortus-boxlang), so one datasource definition works on BoxLang and on MatchBox. MatchBox has no JDBC, so `custom` URL parameters are ignored.
+The settings are `driver`, `host` (default `localhost`), `port`, `database` (required), `username`, `password` and `maxConnections` (default 10). They match the database modules of BoxLang on the JVM (same names, defaults and error messages), so one datasource definition works on BoxLang and on MatchBox. MatchBox has no JDBC, so `custom` URL parameters are ignored.
 
 ```boxlang
 datasourceRegister( "main", {
