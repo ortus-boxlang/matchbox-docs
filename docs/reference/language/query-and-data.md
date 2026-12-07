@@ -57,7 +57,7 @@ Bob
 2:Rob
 ```
 
-A row the query does not have reads as an empty string. To get a whole column as an array, use `queryColumnData( people, "name" )` or `people.columnData( "name" )`. `people.columnList`, `people.columnArray` and `people.toArray()` give the column names and the rows as structs.
+Inside a loop, read columns as `query.column`; BoxLang's shortcut of using the bare column name (`name` for `query.name`) is not available. A row the query does not have reads as an empty string. To get a whole column as an array, use `queryColumnData( people, "name" )` or `people.columnData( "name" )`. `people.columnList`, `people.columnArray` and `people.toArray()` give the column names and the rows as structs.
 
 ## Datasources
 
@@ -90,21 +90,24 @@ The example assumes the database has a `people` table. Use query parameters rath
 
 ### Options
 
-The third argument of `queryExecute` takes the options of BoxLang.
+The third argument of `queryExecute` takes the options of BoxLang's [queryExecute](https://boxlang.ortusbooks.com/boxlang-language/reference/built-in-functions/jdbc/queryexecute).
 
 | Option | Meaning |
 | --- | --- |
-| `datasource` | Datasource name. `dbtype: "query"` runs query of queries instead. |
+| `datasource` | Datasource name. |
+| `dbtype` | `"query"` runs query of queries. |
 | `returnType` | `query` (default), `array` (an array of row structs) or `struct` (a struct keyed by `columnKey`, each key holding an array of rows). |
 | `columnKey` | Column that keys a `struct` result. Required for it. |
 | `maxRows` | Most rows to return. Zero or less means all. |
 | `result` | Name of a variable that receives the result details (`sql`, `sqlParameters`, `recordCount`, `executionTime`, `cached`). |
-| `transformer` | A function or a class with `transform( query, metadata )` that turns the query into the return value. It replaces `returnType`. |
+| `transformer` | A function, or a class with `transform( query, metadata )`, that turns the query into the return value. It replaces `returnType`. |
 | `cache`, `cacheKey`, `cacheTimeout`, `cacheProvider`, `cacheLastAccessTimeout` | Cache the result. |
+
+`timeout`, `fetchSize`, `username` and `password` are accepted for compatibility and have no effect: MatchBox has no JDBC connection to tune or to authenticate again. A transformer registered by name in `this.queryTransformers` is not available yet.
 
 ### Events
 
-`queryExecute` announces four interceptor events. Register a listener with `boxRegisterInterceptor( function( data ) { ... }, [ "preQueryExecute" ] )`.
+`queryExecute` announces the query [interception points](https://boxlang.ortusbooks.com/boxlang-framework/interceptors/core-interception-points/query-invocations) of BoxLang. Register a listener with `boxRegisterInterceptor( function( data ) { ... }, [ "preQueryExecute" ] )`.
 
 | Event | Data | When |
 | --- | --- | --- |
@@ -113,18 +116,7 @@ The third argument of `queryExecute` takes the options of BoxLang.
 | `postQueryExecute` | `sql`, `bindings`, `data`, `result`, `executionTime` | After it ran. `data` is the query. |
 | `onQueryExecuteError` | `exception`, `executionTime` | When it failed. The error is then thrown: `Application` for the statement, `database` for a parameter that cannot be bound. |
 
-A datasource can also be declared in an `Application.bx`, as on BoxLang, and is registered while the application runs:
-
-```boxlang
-class {
-    this.name = "myapp";
-    this.datasources = {
-        main : { driver: "mariadb", host: "db.internal", database: "app", username: "app", password: "secret" }
-    };
-}
-```
-
-Or in [`matchbox.toml`](../configuration.md#matchboxtoml). A binary column (`BLOB`, `BYTEA`, `VARBINARY`) reads as `null` in a query result, because a script has no byte value for it yet. The cache's `JDBCStore` stores its entries in one and is not affected.
+`context`, `pendingQuery` and `executedQuery` are empty structs in the data, because MatchBox has no JVM objects to hand over.
 
 ## Transactions and query of queries
 
