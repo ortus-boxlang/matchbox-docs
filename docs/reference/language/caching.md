@@ -101,7 +101,7 @@ cache( "small" ).set( "k", "v" );
 println( cacheNames() );           // default, small, and BoxLang's internal caches
 ```
 
-`cache( name )` fails when the cache does not exist. `createCache` fails when the name is taken (`Cache [small] already exists.`); `createCacheIfAbsent` returns the existing cache instead. `cacheService()` also has `getCache`, `getDefaultCache`, `hasCache`, `createDefaultCache`, `getRegisteredCaches`, `getRegisteredProviders`, `hasProvider`, `shutdownCache`, `clearAllCaches`, `reapAllCaches` and `removeAllCaches`. `cacheProviders()` lists the providers, which is `BoxCacheProvider` (also called `BoxCache`).
+`cache( name )` fails when the cache does not exist. `createCache` fails when the name is taken (`Cache [small] already exists.`); `createCacheIfAbsent` returns the existing cache instead. `cacheService()` also has `getCache`, `getDefaultCache`, `hasCache`, `createDefaultCache`, `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, `getProvider`, `getRegisteredCaches`, `getRegisteredProviders`, `hasProvider`, `shutdownCache`, `clearAllCaches`, `reapAllCaches` and `removeAllCaches`. `cacheProviders()` lists the providers, which is `BoxCacheProvider` (also called `BoxCache`).
 
 | Property | Default | Meaning |
 | --- | --- | --- |
@@ -164,7 +164,7 @@ class {
 }
 ```
 
-They are created when the application starts, named `shop:default` and `shop:prices`, and shut down when it ends. Inside the application `cache()` is `shop:default`, and `cache( "prices" )` finds `shop:prices`. A name the application did not declare falls back to the global cache of that name, like `bxSessions`. `cacheService().getCache( "default" )` is not application-aware and still returns the global one. A program needs an `Application.bx` with a `this.name` next to it (or the web server) for this; the AWS Lambda and ESP32 runners do not create them yet.
+They are created when the application starts, named `shop:default` and `shop:prices`, and shut down when it ends. Inside the application `cache()` is `shop:default`, and `cache( "prices" )` finds `shop:prices`. A name the application did not declare falls back to the global cache of that name, like `bxSessions`. `cacheService().getCache( "default" )` is not application-aware and still returns the global one. A program needs an `Application.bx` with a `this.name` next to it, or the web server, the AWS Lambda runner or the ESP32 runner. On Lambda every invocation is a new VM, so the caches are shared between invocations and hold copies of plain data, as on the server.
 
 ## The bx:cache component
 
@@ -211,8 +211,10 @@ cache().set( "a", 1 );   // stored a
 | `afterCacheElementRemoved` | `cache`, `key`, `cleared` |
 | `afterCacheClearAll` | `cache`, and `filter` when a filter was used |
 | `afterCacheRegistration` | `cacheService`, `cache` |
+| `beforeCacheReplacement` | `cacheService`, `oldCache`, `newCache` |
 | `beforeCacheShutdown`, `afterCacheShutdown`, `beforeCacheRemoval` | `cacheService`, `cache` |
 | `afterCacheRemoval` | `cacheService`, `cacheName` |
+| `beforeCacheServiceShutdown`, `afterCacheServiceShutdown` | `cacheService` |
 
 `entry` and `newEntry` have `value()` (an attempt), `key()`, `hits()`, `timeout()`, `isEternal()`, `metadata()` and `toStruct()`. Removals made by an expiring entry or a reap are announced too. `clearQuiet` announces nothing. MatchBox announces a call's events when the call ends, in the order they happened, so a `beforeCacheElementRemoved` listener runs after the entry is already gone.
 
@@ -252,7 +254,7 @@ The command line, native programs, WebAssembly, Lambda and ESP32 run one VM and 
 
 - **The timed reap runs when the cache is used.** The JVM reaps from a timer thread every `reapFrequency` seconds. MatchBox reaps the next time you use the cache after that time, so an expired entry is gone before you can read it. A cache nobody uses keeps its expired entries in memory until it is used again.
 - **Stores.** `ConcurrentStore`, `BlackHoleStore`, `FileSystemStore` and `JDBCStore` work. `ConcurrentSoftReferenceStore` is accepted and behaves like `ConcurrentStore`: MatchBox has no soft references, so entries never disappear under memory pressure.
-- **Not available yet:** `registerCache`, `replaceCache`, `registerProvider`, `removeProvider`, and the events of the service's own life (`afterCacheServiceStartup`, `beforeCacheReplacement` and the others).
+- **Providers.** BoxLang's `registerProvider( name, class )` takes a JVM class. MatchBox has none, so the class is the name of a core provider (`BoxCacheProvider`) and `name` becomes another way to ask for it. `replaceCache( name, cache )` registers the new cache under its own name, as BoxLang does. The command line announces `beforeCacheServiceShutdown` and `afterCacheServiceShutdown` after the last line of a script. `afterCacheServiceStartup` is not announced: BoxLang announces it before any script can listen.
 - **Free memory.** `freeMemoryPercentageThreshold` compares against the free memory of the machine, where BoxLang uses the JVM heap. In the browser and on ESP32 there is no reading yet, so it has no effect there.
 - **No CFML helpers.** `cacheGet`, `cachePut` and the other CFML cache functions are not provided. Use the object that `cache()` returns.
 - **Regular expressions** use Rust's syntax, as described under Filters.
