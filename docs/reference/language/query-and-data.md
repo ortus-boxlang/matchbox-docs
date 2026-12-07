@@ -34,6 +34,31 @@ Bob
 
 Functions such as `queryAddRow`, `queryGetCell`, `querySetCell` and `queryColumnData` let you work with rows and columns directly. Query indexes start at 1.
 
+### Reading a column
+
+`query.column` is the value in the current row, as in BoxLang. A query is on its first row until a `for` loop walks it, and the loop moves `currentRow` and puts it back when it ends. Put `[ n ]` after the column to read row `n`. An assignment writes the same cell.
+
+```boxlang
+people = queryNew( "id,name", "integer,varchar", [ [ 1, "Ann" ], [ 2, "Bob" ] ] );
+
+println( people.name );          // Ann
+println( people.name[ 2 ] );     // Bob
+people.name[ 2 ] = "Rob";
+
+for ( person in people ) {
+    println( people.currentRow & ":" & people.name );
+}
+```
+
+```text
+Ann
+Bob
+1:Ann
+2:Rob
+```
+
+A row the query does not have reads as an empty string. To get a whole column as an array, use `queryColumnData( people, "name" )` or `people.columnData( "name" )`. `people.columnList`, `people.columnArray` and `people.toArray()` give the column names and the rows as structs.
+
 ## Datasources
 
 Register a datasource, then pass its name to `queryExecute`. MatchBox has five drivers built in, so no module is needed for any of them.
@@ -62,6 +87,31 @@ people = queryExecute(
 ```
 
 The example assumes the database has a `people` table. Use query parameters rather than joining user input into SQL.
+
+### Options
+
+The third argument of `queryExecute` takes the options of BoxLang.
+
+| Option | Meaning |
+| --- | --- |
+| `datasource` | Datasource name. `dbtype: "query"` runs query of queries instead. |
+| `returnType` | `query` (default), `array` (an array of row structs) or `struct` (a struct keyed by `columnKey`, each key holding an array of rows). |
+| `columnKey` | Column that keys a `struct` result. Required for it. |
+| `maxRows` | Most rows to return. Zero or less means all. |
+| `result` | Name of a variable that receives the result details (`sql`, `sqlParameters`, `recordCount`, `executionTime`, `cached`). |
+| `transformer` | A function or a class with `transform( query, metadata )` that turns the query into the return value. It replaces `returnType`. |
+| `cache`, `cacheKey`, `cacheTimeout`, `cacheProvider`, `cacheLastAccessTimeout` | Cache the result. |
+
+### Events
+
+`queryExecute` announces four interceptor events. Register a listener with `boxRegisterInterceptor( function( data ) { ... }, [ "preQueryExecute" ] )`.
+
+| Event | Data | When |
+| --- | --- | --- |
+| `onQueryBuild` | `sql`, `bindings`, `options` | Before the statement is prepared. A listener can set `data.sql`. |
+| `preQueryExecute` | `sql`, `bindings`, `dbtype` | Just before it runs. |
+| `postQueryExecute` | `sql`, `bindings`, `data`, `result`, `executionTime` | After it ran. `data` is the query. |
+| `onQueryExecuteError` | `exception`, `executionTime` | When it failed. The error is then thrown: `Application` for the statement, `database` for a parameter that cannot be bound. |
 
 A datasource can also be declared in an `Application.bx`, as on BoxLang, and is registered while the application runs:
 
