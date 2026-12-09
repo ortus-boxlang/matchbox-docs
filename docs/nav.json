@@ -256,7 +256,8 @@
           "reference/language/type-casting.md",
           "reference/language/numbers-and-durations.md",
           "reference/language/query-and-data.md",
-          "reference/language/caching.md"
+          "reference/language/caching.md",
+          "reference/language/scheduling.md"
         ]
       },
       {
