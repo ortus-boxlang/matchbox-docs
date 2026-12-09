@@ -229,7 +229,7 @@ The web server runs several workers and applications, and each has its own memor
 
 ## Keeping a cache in a database
 
-With `objectStore: "JDBCStore"` every entry is a row of a table in a [datasource](query-and-data.md#datasources), so several processes and machines can share one cache and it survives restarts.
+With `objectStore: "JDBCStore"` every entry is a row of a table in a [datasource](../jdbc/datasources.md), so several processes and machines can share one cache and it survives restarts.
 
 ```boxlang
 datasourceRegister( "main", { driver: "postgresql", host: "db.internal", database: "app", username: "app", password: "secret" } );
