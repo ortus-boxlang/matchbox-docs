@@ -1,0 +1,114 @@
+---
+title: Scheduled Tasks
+description: Run code on a timetable with schedulers and tasks, from a script or a scheduler class, on one machine or across several.
+icon: phosphor-duotone:clock-countdown
+---
+
+A scheduler runs tasks on a timetable. MatchBox's scheduler behaves like BoxLang's: the same functions, the same task methods and the same error messages. The tasks run as fibers, so they work the same on every target, including the browser.
+
+```boxlang
+s = schedulerNew( "reports" );
+
+s.task( "heartbeat" )
+    .call( () => println( "still here" ) )
+    .every( 30, "seconds" );
+
+s.task( "nightly" )
+    .call( () => println( "building the report" ) )
+    .everyDayAt( "02:00" );
+
+s.startup();
+sleep( 100000 );
+s.shutdown();
+```
+
+## Schedulers
+
+| Function | What it does |
+| --- | --- |
+| `schedulerNew( name [, timezone [, force]] )` | Creates and registers a scheduler. A name that exists is an error unless `force` is true. The time zone defaults to the machine's. |
+| `schedulerGet( name )` | The registered scheduler, or an error that lists the registered ones. |
+| `schedulerGetAll()`, `schedulerList()` | All schedulers, or their names. |
+| `schedulerStats( [name] )` | The statistics of the tasks of one scheduler, or of all. |
+| `schedulerShutdown( name )`, `schedulerRestart( name )` | Stop a scheduler, or stop and start it again. |
+| `schedulerStart( className [, name [, force]] )` | Builds a scheduler from a [scheduler class](#scheduler-classes) and starts it. |
+
+A scheduler object has `task( name [, group] )`, `startup()`, `shutdown()`, `restart()`, `hasStarted()`, `isShuttingDown()`, `getSchedulerName()`, `setSchedulerName()`, `getTimezone()`, `setTimezone()`, `getRegisteredTasks()`, `hasTask()`, `removeTask()`, `clearTasks()` and `getTaskStats()`.
+
+## Tasks
+
+`task()` returns a task that you describe with a chain of calls, then start with the scheduler.
+
+- **What to run:** `call( function )`, or `call( object )` to run its `run()` method, or `call( object, "method" )`.
+- **How often:** `every( amount, unit )`, `everySecond()` and the other `every` helpers, `delay( amount, unit )` for the first run, `spacedDelay( amount, unit )` for a pause counted from the end of each run, and `cron( expression )` with 5, 6 or 7 fields, names, steps and `L`.
+- **At a time:** `everyHourAt()`, `everyDayAt( "HH:mm" )`, `everyWeekOn()`, `everyMonthOn()`, `everyYearOn()`, `onWeekdays()`, `onWeekends()`, the weekday helpers and the business day helpers.
+- **Within limits:** `startOn()`, `endOn()`, `startOnTime()`, `endOnTime()`, `between( start, end )` and `when( function )`, which decides each tick.
+- **Around a run:** `before()`, `after()`, `onSuccess()` and `onFailure()`. `after` and `onSuccess` get the result as an `Attempt`.
+- **Flags:** `withNoOverlaps()`, `onOneServer()`, `setMeta()` and the getters (`getStats()`, `getLastResult()` and the rest).
+- **By hand:** `task.run()` runs the task now, checks included. `task.run( true )` skips the checks.
+
+A task body that calls `sleep()` lets the other tasks run. A body that works without ever yielding holds up the others, because tasks share one thread.
+
+## Scheduler classes
+
+A class can describe a whole scheduler. MatchBox puts a `scheduler` variable in it and calls `configure()`:
+
+```boxlang
+class {
+    function configure() {
+        scheduler.setSchedulerName( "jobs" );
+        scheduler.task( "tick" ).call( () => println( "tick" ) ).every( 5, "seconds" );
+    }
+    function onStartup()  { println( "started" ); }
+    function onShutdown() { println( "stopping" ); }
+    function beforeAnyTask( task ) {}
+    function afterAnyTask( task, result ) {}
+    function onAnyTaskSuccess( task, result ) {}
+    function onAnyTaskError( task, error ) {}
+}
+```
+
+`schedulerStart( "Jobs" )` builds and starts it. The hooks run in BoxLang's order, and `restart()` runs `onShutdown()`, `configure()` and `onStartup()` again.
+
+Run a scheduler class from the command line with `matchbox schedule`:
+
+```bash
+matchbox schedule Jobs.bx
+```
+
+It prints BoxLang's messages, runs until you press Ctrl+C, and shuts the scheduler down. A file that is not `.bx`, or does not exist, is a one-line error and exit code 1.
+
+## Running on several machines
+
+With a cache that every machine can see, a task that you mark `onOneServer()` runs on one machine per occurrence. Turn clustering on in `boxlang.json`:
+
+```json
+{
+  "cluster": {
+    "enabled": true,
+    "cacheName": "bxcluster",
+    "heartbeatSeconds": 5
+  },
+  "scheduler": { "clusterTasks": false, "taskOverlapPolicy": "skip" }
+}
+```
+
+Create the cache the machines share before the scheduler starts, for example a `FileSystemStore` on a shared volume or a [`JDBCStore`](caching.md#keeping-a-cache-in-a-database).
+
+- Each occurrence has one record in the cache. A machine waits a random moment, writes a claim, and reads it back twice before it believes it owns the occurrence.
+- The owner rewrites the record every `heartbeatSeconds` while the task runs, then records the outcome.
+- **An occurrence is never run twice.** If its machine dies, the record stays in flight and no other machine runs it again.
+- With `overlap` set to `skip` (the default), an occurrence is dropped while the previous one still runs on any machine.
+- `clusterTasks: true` makes every task clustered on a clustered node. A task that sets `onOneServer()` or `setCluster( false )` always wins.
+- `startup()` refuses a task marked clustered on a node that is not clustered, and a clustered task that runs more often than every 4 seconds, with BoxLang's messages.
+- If the cache fails, MatchBox skips that occurrence and prints the error on stderr.
+
+## What is different from BoxLang
+
+- **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
+- **No shutdown drain.** `shutdown()` stops tasks at their next wake. A run in progress finishes, but `shutdownGraceSeconds` is not used.
+- **Not available yet:** `matchbox schedule` without a file (BoxLang's report of configured schedulers), the `bx:schedule` component and `tasks.json`.
+- **Clustering** covers BoxLang's `eager` mode. The `balanced` mode, node records and load tracking are not provided, and the cache keys use the global scope, not the application name.
+- **Cluster settings** are read from `boxlang.json` in the working directory.
+- **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
+- **Cron** is a port of BoxLang's parser, so its messages and its fire times match.

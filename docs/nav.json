@@ -254,7 +254,8 @@
           "reference/language/modules.md",
           "reference/language/java-interop.md",
           "reference/language/query-and-data.md",
-          "reference/language/caching.md"
+          "reference/language/caching.md",
+          "reference/language/scheduling.md"
         ]
       },
       {
