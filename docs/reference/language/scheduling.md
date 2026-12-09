@@ -93,7 +93,18 @@ With a cache that every machine can see, a task that you mark `onOneServer()` ru
 }
 ```
 
-Create the cache the machines share before the scheduler starts, for example a `FileSystemStore` on a shared volume or a [`JDBCStore`](caching.md#keeping-a-cache-in-a-database).
+Declare the cache the machines share under `caches` in the same file, for example a `FileSystemStore` on a shared volume or a [`JDBCStore`](caching.md#keeping-a-cache-in-a-database):
+
+```json
+"caches": {
+  "bxcluster": {
+    "provider": "BoxCacheProvider",
+    "properties": { "objectStore": "FileSystemStore", "directory": "/shared/cluster" }
+  }
+}
+```
+
+The settings are read from the layered configuration: the MatchBox home, then `./boxlang.json`, then `--bx-config`. `startup()` checks the cache and fails with a message that says what is wrong when the cache does not exist, cannot be used, or does not return what was written.
 
 - Each occurrence has one record in the cache. A machine waits a random moment, writes a claim, and reads it back twice before it believes it owns the occurrence.
 - The owner rewrites the record every `heartbeatSeconds` while the task runs, then records the outcome.
@@ -101,14 +112,13 @@ Create the cache the machines share before the scheduler starts, for example a `
 - With `overlap` set to `skip` (the default), an occurrence is dropped while the previous one still runs on any machine.
 - `clusterTasks: true` makes every task clustered on a clustered node. A task that sets `onOneServer()` or `setCluster( false )` always wins.
 - `startup()` refuses a task marked clustered on a node that is not clustered, and a clustered task that runs more often than every 4 seconds, with BoxLang's messages.
-- If the cache fails, MatchBox skips that occurrence and prints the error on stderr.
+- If the cache fails after the scheduler started, MatchBox skips that occurrence and prints the error on stderr.
 
 ## What is different from BoxLang
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **No shutdown drain.** `shutdown()` stops tasks at their next wake. A run in progress finishes, but `shutdownGraceSeconds` is not used.
 - **Not available yet:** `matchbox schedule` without a file (BoxLang's report of configured schedulers), the `bx:schedule` component and `tasks.json`.
-- **Clustering** covers BoxLang's `eager` mode. The `balanced` mode, node records and load tracking are not provided, and the cache keys use the global scope, not the application name.
-- **Cluster settings** are read from `boxlang.json` in the working directory.
+- **Clustering** covers BoxLang's `eager` mode. The `balanced` mode, node records and load tracking are not provided.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
