@@ -105,7 +105,7 @@ bx:schedule action="delete" task="nightly";
 
 A task needs exactly one of `url` (an HTTP GET) or `class` (an instance whose `method` runs, `run` by default; it can define `before`, `after( result )`, `onSuccess( result )` and `onError( exception )`, and has a `scheduler` variable), and one of `interval` (`once`, `daily`, `weekly`, `monthly`, or seconds of 60 or more), `cronTime` or `isDaily`. The other attributes are `group`, `startDate`, `startTime`, `endDate`, `endTime`, `repeat`, `exclude` (dates to skip), `username` and `password` (basic authentication), `publish`, `path`, `file` and `overwrite` (save the response), `onException` (`refire`, `pause` or `invokeHandler`), `eventHandler`, `onComplete`, `cluster` and `overlap`.
 
-The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. Credentials stay in memory for the life of the process and are never written to the file.
+The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. The credentials of a task (`username`, `password`, `proxyUser`, `proxyPassword`) are written as `bxsecret:` followed by the encrypted value, and read back decrypted. The key is `security.secretSeed` in `boxlang.json` (`security.secretAlgorithm` is `AES` unless you set it). Without one, MatchBox creates a key in `config/.seed` of the MatchBox home the first time it needs it, readable by its owner only. For the same seed the encrypted values are the ones BoxLang writes, so a tasks file and its seed can be moved between the two. Keep the seed out of version control, and back it up with the tasks file: without it the credentials cannot be read.
 
 ## The report
 
@@ -152,7 +152,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **`bx:schedule`:** credentials are not saved, tasks are not started when the process starts, and `port`, `retryCount` retries and template tasks are not available. The report does not list loaded schedulers.
+- **`bx:schedule`:** tasks are not started when the process starts, and `port`, the proxy settings and template (`path`) tasks are not available yet. The report does not list loaded schedulers.
 - **Clustering** does not report the runs of nodes that vanished, and a node record has no hostname or IP.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
