@@ -33,7 +33,7 @@ s.shutdown();
 | `schedulerShutdown( name )`, `schedulerRestart( name )` | Stop a scheduler, or stop and start it again. |
 | `schedulerStart( className [, name [, force]] )` | Builds a scheduler from a [scheduler class](#scheduler-classes) and starts it. |
 
-A scheduler object has `task( name [, group] )`, `startup()`, `shutdown()`, `restart()`, `hasStarted()`, `isShuttingDown()`, `getSchedulerName()`, `setSchedulerName()`, `getTimezone()`, `setTimezone()`, `getRegisteredTasks()`, `hasTask()`, `removeTask()`, `clearTasks()` and `getTaskStats()`.
+A scheduler object has `task( name [, group] )`, `startup()`, `shutdown( [force [, timeout]] )`, `restart()`, `hasStarted()`, `isShuttingDown()`, `getSchedulerName()`, `setSchedulerName()`, `getTimezone()`, `setTimezone()`, `getRegisteredTasks()`, `hasTask()`, `removeTask()`, `clearTasks()` and `getTaskStats()`.
 
 ## Tasks
 
@@ -48,6 +48,8 @@ A scheduler object has `task( name [, group] )`, `startup()`, `shutdown()`, `res
 - **By hand:** `task.run()` runs the task now, checks included. `task.run( true )` skips the checks.
 
 A task body that calls `sleep()` lets the other tasks run. A body that works without ever yielding holds up the others, because tasks share one thread.
+
+A shutdown closes the scheduler to new work and runs `onShutdown()`. When runs are in progress it finishes in the background, so `hasStarted()` stays true until the runs end or the grace is over.
 
 ## Scheduler classes
 
@@ -117,7 +119,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 ## What is different from BoxLang
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
-- **No shutdown drain.** `shutdown()` stops tasks at their next wake. A run in progress finishes, but `shutdownGraceSeconds` is not used.
+- **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
 - **Not available yet:** `matchbox schedule` without a file (BoxLang's report of configured schedulers), the `bx:schedule` component and `tasks.json`.
 - **Clustering** covers BoxLang's `eager` mode. The `balanced` mode, node records and load tracking are not provided.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
