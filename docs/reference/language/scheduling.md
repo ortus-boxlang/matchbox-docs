@@ -80,6 +80,37 @@ matchbox schedule Jobs.bx
 
 It prints BoxLang's messages, runs until you press Ctrl+C, and shuts the scheduler down. A file that is not `.bx`, or does not exist, is a one-line error and exit code 1.
 
+## The `bx:schedule` component
+
+`bx:schedule` creates and manages tasks that a scheduler keeps between runs. Tasks go to the scheduler `bxschedule` unless you name another with `scheduler`, and they are saved in the tasks file.
+
+```boxlang
+bx:schedule action="create" task="nightly" url="https://example.com/report" cronTime="0 2 * * *";
+bx:schedule action="create" task="sync" class="models.Sync" method="run" interval="3600";
+bx:schedule action="list" result="tasks";
+bx:schedule action="pause" task="sync";
+bx:schedule action="resume" task="sync";
+bx:schedule action="run" task="sync";
+bx:schedule action="delete" task="nightly";
+```
+
+| Action | What it does |
+| --- | --- |
+| `create` | Adds a task. It is an error when the task exists. |
+| `update`, `modify` | Adds the task, or replaces it. |
+| `delete`, `run`, `pause`, `resume` | Work on one task. |
+| `list` | Returns the tasks (`name`, `group`, `disabled`, `url`, `class`, `method`, `cronTime`, `retryCount`, `scheduledAt`, `registeredAt`, `error`, `errorMessage`) in `result`, or prints them as JSON. |
+| `pauseall`, `resumeall` | Pause or resume every task of the scheduler, or of a `group`. |
+| `reload` | Registers the scheduler's tasks again from the tasks file. |
+
+A task needs exactly one of `url` (an HTTP GET) or `class` (an instance whose `method` runs, `run` by default; it can define `before`, `after( result )`, `onSuccess( result )` and `onError( exception )`, and has a `scheduler` variable), and one of `interval` (`once`, `daily`, `weekly`, `monthly`, or seconds of 60 or more), `cronTime` or `isDaily`. The other attributes are `group`, `startDate`, `startTime`, `endDate`, `endTime`, `repeat`, `exclude` (dates to skip), `username` and `password` (basic authentication), `publish`, `path`, `file` and `overwrite` (save the response), `onException` (`refire`, `pause` or `invokeHandler`), `eventHandler`, `onComplete`, `cluster` and `overlap`.
+
+The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. Credentials stay in memory for the life of the process and are never written to the file.
+
+## The report
+
+`matchbox schedule` without a file prints how scheduling is configured and the tasks in the tasks file. `matchbox schedule --json` prints the same as JSON, and `matchbox schedule --help` shows the usage. Passwords never appear in either.
+
 ## Running on several machines
 
 With a cache that every machine can see, a task that you mark `onOneServer()` runs on one machine per occurrence. Turn clustering on in `boxlang.json`:
@@ -120,7 +151,8 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **Not available yet:** `matchbox schedule` without a file (BoxLang's report of configured schedulers), the `bx:schedule` component and `tasks.json`.
+- **`bx:schedule`:** credentials are not saved, tasks are not started when the process starts, and `port`, `retryCount` retries and template tasks are not available. The report does not list loaded schedulers.
+- **Not available yet:** balanced cluster mode.
 - **Clustering** covers BoxLang's `eager` mode. The `balanced` mode, node records and load tracking are not provided.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
