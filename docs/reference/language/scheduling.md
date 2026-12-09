@@ -87,12 +87,16 @@ It prints BoxLang's messages, runs until you press Ctrl+C, and shuts the schedul
 ```boxlang
 bx:schedule action="create" task="nightly" url="https://example.com/report" cronTime="0 2 * * *";
 bx:schedule action="create" task="sync" class="models.Sync" method="run" interval="3600";
+bx:schedule action="create" task="ping" url="http://localhost/ping" port="8080" interval="60";
+bx:schedule action="create" task="job" path="/app/jobs" file="job.bxs" interval="3600";
 bx:schedule action="list" result="tasks";
 bx:schedule action="pause" task="sync";
 bx:schedule action="resume" task="sync";
 bx:schedule action="run" task="sync";
 bx:schedule action="delete" task="nightly";
 ```
+
+A task runs one of three things: a `url` (an HTTP GET, on `port` when you give one), a `class`, or, with no `url`, a template (the `file` in `path`, or `path` itself) that runs in place with `include`. A task with none of the three is refused. `retryCount` is stored only, as in BoxLang: a failed run is not retried.
 
 | Action | What it does |
 | --- | --- |
@@ -152,7 +156,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **`bx:schedule`:** tasks are not started when the process starts, and `port`, the proxy settings and template (`path`) tasks are not available yet. The report does not list loaded schedulers.
-- **Clustering** does not report the runs of nodes that vanished, and a node record has no hostname or IP.
+- **`bx:schedule`:** tasks are not started when the process starts, and the proxy settings are kept but not applied (`http()` has no proxy option). The report does not list loaded schedulers.
+- **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
