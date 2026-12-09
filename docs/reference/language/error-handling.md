@@ -66,6 +66,27 @@ from try
 - `catch ( e )` without the `any` keyword is accepted.
 - An uncaught error prints `Error: ...` with the source line and the CLI exits with status 1.
 
+### break and continue
+
+A `break` or `continue` that leaves a `try` or `catch` runs the `finally` block first, innermost first, as in BoxLang.
+
+```boxlang
+for ( i = 1; i <= 3; i++ ) {
+    try {
+        if ( i == 2 ) break;
+        println( "try " & i );
+    } finally {
+        println( "finally " & i );
+    }
+}
+```
+
+```text
+try 1
+finally 1
+finally 2
+```
+
 ## Typed catches
 
 The first matching catch runs. Types are case-insensitive: `Custom` also matches `Custom.Input`, but not `CustomInput`. Use `any` as a fallback. Errors with no matching catch propagate outward, after `finally` runs.

@@ -42,4 +42,8 @@ Each carries `context` and `transaction`, and, except `onTransactionBegin`, `con
 | `onTransactionEnd` | The outermost block ends. |
 | `onTransactionRelease` | The connection goes back to its pool. |
 
-`transaction` and `connection` are plain objects with no methods, where BoxLang passes its `Transaction` and a JDBC `Connection`.
+### The transaction objects
+
+`transaction` answers `getDataSource()`, `getIsolationLevel()` (the JDBC constant, or null when the block set none), `getSavepoints()`, `getConnection()` (an `Application` exception when the transaction has no datasource yet), `commit()`, `rollback( [savepoint] )`, `setSavepoint( name )` and `releaseSavepoint( name )`. `onTransactionSetSavepoint` fires before the savepoint exists, so `getSavepoints()` does not list it yet.
+
+`connection` answers `getAutoCommit()` (false), `getTransactionIsolation()`, `getCatalog()` (null), `isReadOnly()`, `isClosed()`, `commit()` and `rollback()`. There is no JDBC connection behind it, so the rest of `java.sql.Connection` is missing.

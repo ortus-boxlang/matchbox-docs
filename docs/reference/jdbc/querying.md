@@ -47,13 +47,35 @@ class {
 
 Then `queryExecute( sql, [], { transformer: "ids" } )` returns the ids. A transformer name is looked up in `this.queryTransformers`; a class name given as text is not instantiated, in BoxLang 1.21 either.
 
+## The `bx:query` component
+
+In a template, `bx:query` runs the same code. Its body is the SQL, `#expression#` in the body is an expression, and each `bx:queryParam` binds a value. The attributes are the options above, and `name` is the variable that receives the result.
+
+```text
+<bx:query name="people" datasource="main" maxRows="10">
+    SELECT id, name FROM people
+    WHERE id IN ( <bx:queryParam value="#ids#" sqltype="integer" list="true"> )
+      AND name = <bx:queryParam value="#name#" sqltype="varchar">
+</bx:query>
+```
+
+| `bx:queryParam` attribute | Meaning |
+| --- | --- |
+| `value` | The value to bind. |
+| `sqltype` | The SQL type, with or without the `CF_SQL_` prefix: `integer`, `bigint`, `double`, `decimal`, `bit`, `boolean`, `varchar`, `date` and the rest. |
+| `null` | Bind NULL whatever the value is. |
+| `list`, `separator` | The value is a list (default separator `,`), and each item gets a placeholder. |
+| `maxLength`, `scale` | Accepted. |
+
+`bx:queryParam` has no closing tag. The same parameter structs work in `queryExecute( sql, [ { value: 2, sqltype: "integer", null: false, list: false } ] )`.
+
 ## Result details
 
 The struct named by `result` holds the same keys as BoxLang's:
 
 | Key | Value |
 | --- | --- |
-| `sql` | The statement with every value filled in as `'value'`. |
+| `sql` | The statement with the values filled in: between quotes as they are, a value of a numeric `sqltype` as a number, `bit` as 1 or 0, `boolean` as `true` or `false`, and a null as `'null'`. |
 | `sqlParameters` | The bound values. |
 | `recordCount` | Rows returned, or changed. |
 | `columnList` | The column names. |

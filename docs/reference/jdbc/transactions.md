@@ -76,6 +76,17 @@ Nested blocks share the outer transaction, which is BoxLang's default. A rollbac
 
 A transaction announces `onTransactionBegin`, `onTransactionAcquire`, `onTransactionCommit`, `onTransactionRollback`, `onTransactionSetSavepoint`, `onTransactionReleaseSavepoint`, `onTransactionEnd` and `onTransactionRelease`. See [events](events.md#transaction-events).
 
-## Differences from BoxLang
+## Break and continue
 
-`break` inside a block ends the loop around it in MatchBox. BoxLang ends only the block, and the loop goes on.
+`break` and `continue` inside a block end the block, and the loop around it goes on, as in BoxLang. The block still commits (or rolls back, if it was rolled back).
+
+```boxlang
+for ( id in [ 1, 2, 3 ] ) {
+    transaction {
+        if ( id == 2 ) continue;   // ends this block, then the loop takes id 3
+        queryExecute( "INSERT INTO log ( id ) VALUES ( ? )", [ id ], { datasource: "main" } );
+    }
+}
+```
+
+A `break` or `continue` that leaves a `try` runs its `finally` first, anywhere in MatchBox.

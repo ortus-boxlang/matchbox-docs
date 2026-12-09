@@ -21,4 +21,4 @@ The table names are queries found by name in the running program.
 - The aggregates `count`, `sum`, `avg`, `min`, `max`, `group_concat` and `string_agg`.
 - The functions `abs`, `ceiling`, `floor`, `sqrt`, `exp`, `power`, `mod`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `lower`, `upper`, `lcase`, `ucase`, `trim`, `ltrim`, `rtrim`, `length`, `left`, `right`, `concat`, `coalesce` and `isnull`.
 
-A scalar subquery in `WHERE` and `LIMIT ... OFFSET` run in MatchBox where BoxLang reports an error; code that runs on BoxLang runs the same. A statement error is an `Application` exception. `timeout`, `username` and `password` are ignored.
+A scalar subquery in `WHERE` and `LIMIT ... OFFSET` run in MatchBox where BoxLang reports an error; code that runs on BoxLang runs the same. A statement error is an `Application` exception. `timeout`, `username` and `password` are ignored. `result.recordCount` is 0 for a query of queries, as in BoxLang; the query itself has the real count.

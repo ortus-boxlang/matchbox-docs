@@ -13,6 +13,7 @@ There is no JDBC in MatchBox. Five drivers are built in (SQLite, PostgreSQL, MyS
 | [Datasources](datasources.md) | Drivers, settings, and the three ways to define a datasource. |
 | [Querying](querying.md) | `queryExecute()`, its options, return types, the `result` details, caching, transformers and errors. |
 | [Transactions](transactions.md) | `transaction { }`, commit, rollback, savepoints and isolation. |
+| [Database information](db-info.md) | `bx:dbInfo`: tables, columns, indexes, keys, procedures and versions. |
 | [Query of queries](query-of-queries.md) | SQL over in-memory queries. |
 | [Events](events.md) | The query and transaction events, and the objects they pass. |
 
@@ -27,7 +28,7 @@ There is no JDBC in MatchBox. Five drivers are built in (SQLite, PostgreSQL, MyS
 | `transactionSetSavepoint()` | Set a savepoint. |
 | `transactionReleaseSavepoint()` | Release a savepoint. |
 
-The `bx:transaction` component takes the same attributes as BoxLang's. `bx:query`, `bx:storedProc` and `bx:dbInfo` are not in MatchBox yet; see [differences from BoxLang](../../differences-from-boxlang.md).
+The components are `bx:query` with `bx:queryParam` (see [querying](querying.md#the-bxquery-component)), `bx:transaction` and `bx:dbInfo`. `bx:storedProc` is not in MatchBox; see [differences from BoxLang](../../differences-from-boxlang.md).
 
 ## Quick start
 
