@@ -88,7 +88,6 @@ It prints BoxLang's messages, runs until you press Ctrl+C, and shuts the schedul
 bx:schedule action="create" task="nightly" url="https://example.com/report" cronTime="0 2 * * *";
 bx:schedule action="create" task="sync" class="models.Sync" method="run" interval="3600";
 bx:schedule action="create" task="ping" url="http://localhost/ping" port="8080" interval="60";
-bx:schedule action="create" task="job" path="/app/jobs" file="job.bxs" interval="3600";
 bx:schedule action="list" result="tasks";
 bx:schedule action="pause" task="sync";
 bx:schedule action="resume" task="sync";
@@ -96,7 +95,7 @@ bx:schedule action="run" task="sync";
 bx:schedule action="delete" task="nightly";
 ```
 
-A task runs one of three things: a `url` (an HTTP GET, on `port` when you give one), a `class`, or, with no `url`, a template (the `file` in `path`, or `path` itself) that runs in place with `include`. A task with none of the three is refused. `retryCount` is stored only, as in BoxLang: a failed run is not retried.
+The tag needs exactly one of `url` (an HTTP GET, on `port` when you give one) or `class`. A record in the tasks file with no `url` runs a template instead (the `file` in `path`, or `path` itself) in place with `include`; a record with none of the three is skipped with a warning. `retryCount` is stored only, as in BoxLang: a failed run is not retried.
 
 | Action | What it does |
 | --- | --- |
@@ -110,6 +109,10 @@ A task runs one of three things: a `url` (an HTTP GET, on `port` when you give o
 A task needs exactly one of `url` (an HTTP GET) or `class` (an instance whose `method` runs, `run` by default; it can define `before`, `after( result )`, `onSuccess( result )` and `onError( exception )`, and has a `scheduler` variable), and one of `interval` (`once`, `daily`, `weekly`, `monthly`, or seconds of 60 or more), `cronTime` or `isDaily`. The other attributes are `group`, `startDate`, `startTime`, `endDate`, `endTime`, `repeat`, `exclude` (dates to skip), `username` and `password` (basic authentication), `publish`, `path`, `file` and `overwrite` (save the response), `onException` (`refire`, `pause` or `invokeHandler`), `eventHandler`, `onComplete`, `cluster` and `overlap`.
 
 The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. The credentials of a task (`username`, `password`, `proxyUser`, `proxyPassword`) are written as `bxsecret:` followed by the encrypted value, and read back decrypted. The key is `security.secretSeed` in `boxlang.json` (`security.secretAlgorithm` is `AES` unless you set it). Without one, MatchBox creates a key in `config/.seed` of the MatchBox home the first time it needs it, readable by its owner only. For the same seed the encrypted values are the ones BoxLang writes, so a tasks file and its seed can be moved between the two. Keep the seed out of version control, and back it up with the tasks file: without it the credentials cannot be read.
+
+## Starting with the runtime
+
+When MatchBox starts, the scheduler service registers the scheduler classes listed in `scheduler.schedulers` (the files may hold a nameless class; its `configure()` runs and may rename the scheduler), registers the tasks of the tasks file, and starts every registered scheduler, before your program runs. A missing or empty tasks file and no `schedulers` mean nothing starts and nothing is loaded, and a task you add later with `bx:schedule` still works. When your program ends, the schedulers that were started at startup are shut down (`scheduler.shutdownGraceSeconds` applies), so `matchbox script.bxs` ends as it does in BoxLang. A task whose class or file cannot be found is skipped with a warning in the `scheduler` log. This works for `matchbox script.bxs`, `--module` programs and `matchbox schedule`.
 
 ## The report
 
@@ -156,7 +159,8 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **`bx:schedule`:** tasks are not started when the process starts, and the proxy settings are kept but not applied (`http()` has no proxy option). The report does not list loaded schedulers.
+- **Startup.** The command line starts the persisted tasks and the schedulers of `scheduler.schedulers` when it starts; the server and native binaries do not yet, and `reloadOnChange` does nothing yet. The report does not list loaded schedulers.
+- **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
 - **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
