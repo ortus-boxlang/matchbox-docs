@@ -44,6 +44,7 @@ The JVM runtime has direct access to Java libraries and the broader JVM ecosyste
 - [Java interop](reference/language/java-interop.md) is experimental and is not available in the browser.
 - [Web development](building-and-deploying/web-server.md) provides templates, routes and request scopes on server builds.
 - [Database access](reference/jdbc/index.md) depends on the build and driver. There is no JDBC, so `bx:storedProc` and the JDBC objects behind event data are missing, `enableNestedTransactions` is not supported.
+- [Numbers](reference/language/numbers-and-durations.md) are 64 bit floating point: a number beyond 2^53 is rounded, and a division prints 16 digits where BoxLang prints 34.
 - [Caching](reference/language/caching.md) follows BoxLang's cache API. The timed reap runs when the cache is used, not from a timer thread, a file store and a database store (`JDBCStore`) whose files and tables only MatchBox can read, and no soft-reference store (`ConcurrentSoftReferenceStore` behaves like `ConcurrentStore`). On the web server one cache is shared by every worker and it holds copies, so an object you change after `set` or `get` is not changed in the cache.
 
 The browser playground runs locally without files, networking, Java or JIT. It is useful for learning the language, not for testing every host integration.
@@ -53,4 +54,3 @@ The browser playground runs locally without files, networking, Java or JIT. It i
 Start with the application logic, then check its libraries and host APIs. Run a small example on the target you intend to ship, especially when moving an existing JVM application.
 
 For changes and open bugs, use the [changelog](https://github.com/ortus-boxlang/matchbox/blob/develop/CHANGELOG.md) and [issue tracker](https://github.com/ortus-boxlang/matchbox/issues).
-- [Numbers](reference/language/numbers-and-durations.md) are 64 bit floating point: a number beyond 2^53 is rounded, and a division prints 16 digits where BoxLang prints 34.
