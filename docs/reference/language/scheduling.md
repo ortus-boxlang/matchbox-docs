@@ -114,6 +114,10 @@ The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox 
 
 When MatchBox starts, the scheduler service registers the scheduler classes listed in `scheduler.schedulers` (the files may hold a nameless class; its `configure()` runs and may rename the scheduler), registers the tasks of the tasks file, and starts every registered scheduler, before your program runs. A missing or empty tasks file and no `schedulers` mean nothing starts and nothing is loaded, and a task you add later with `bx:schedule` still works. When your program ends, the schedulers that were started at startup are shut down (`scheduler.shutdownGraceSeconds` applies), so `matchbox script.bxs` ends as it does in BoxLang. A task whose class or file cannot be found is skipped with a warning in the `scheduler` log. This works for `matchbox script.bxs`, `--module` programs and `matchbox schedule`.
 
+### Reloading when the tasks file changes
+
+With `scheduler.reloadOnChange` set to `true` (it is `false` by default), MatchBox watches the folder of the tasks file. When the file is created or changed by something other than MatchBox itself, and stays quiet for half a second, the schedulers it names are reloaded: each is shut down and its tasks are registered again from the file. Changes that `bx:schedule` makes are ignored for 5 seconds. If the file cannot be read, the tasks in memory stay and an error is written to the `scheduler` log.
+
 ## The report
 
 `matchbox schedule` without a file prints how scheduling is configured and the tasks in the tasks file. `matchbox schedule --json` prints the same as JSON, and `matchbox schedule --help` shows the usage. Passwords never appear in either.
@@ -159,7 +163,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **Startup.** The command line starts the persisted tasks and the schedulers of `scheduler.schedulers` when it starts; the server and native binaries do not yet, and `reloadOnChange` does nothing yet. The report does not list loaded schedulers.
+- **Startup.** The command line starts the persisted tasks and the schedulers of `scheduler.schedulers` when it starts; the server and native binaries do not yet. The report does not list loaded schedulers.
 - **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
 - **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
