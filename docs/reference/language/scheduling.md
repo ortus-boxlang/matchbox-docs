@@ -112,7 +112,13 @@ The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox 
 
 ## Starting with the runtime
 
-When MatchBox starts, the scheduler service registers the scheduler classes listed in `scheduler.schedulers` (the files may hold a nameless class; its `configure()` runs and may rename the scheduler), registers the tasks of the tasks file, and starts every registered scheduler, before your program runs. A missing or empty tasks file and no `schedulers` mean nothing starts and nothing is loaded, and a task you add later with `bx:schedule` still works. When your program ends, the schedulers that were started at startup are shut down (`scheduler.shutdownGraceSeconds` applies), so `matchbox script.bxs` ends as it does in BoxLang. A task whose class or file cannot be found is skipped with a warning in the `scheduler` log. This works for `matchbox script.bxs`, `--module` programs and `matchbox schedule`.
+When MatchBox starts, the scheduler service registers the scheduler classes listed in `scheduler.schedulers` (the files may hold a nameless class; its `configure()` runs and may rename the scheduler), registers the tasks of the tasks file, and starts every registered scheduler, before your program runs (after any modules are loaded, so a task can use a module's classes). A missing or empty tasks file and no `schedulers` mean nothing starts, and a task you add later with `bx:schedule`, or a tasks file that appears later (see below), still works. When your program ends, the schedulers that were started at startup are shut down (`scheduler.shutdownGraceSeconds` applies), so `matchbox script.bxs` ends as it does in BoxLang. A task whose class or file cannot be found is skipped with a warning in the `scheduler` log.
+
+This works for `matchbox script.bxs`, `--module` programs, `matchbox schedule`, **native binaries** and the **web server**. A native binary carries the scheduler's code, so a `tasks.json` that is added after the binary was built is picked up, and it reads the same layered `boxlang.json`. The server runs the scheduler in its own VM and thread, starts it with the server, and stops it on Ctrl+C or SIGTERM. WebAssembly has no scheduler.
+
+### The scheduler log
+
+The scheduler service writes what it does to `scheduler.log` in the MatchBox logs folder, with BoxLang's wording: `+ Starting up Scheduler Service...`, `+ Loading persisted schedule tasks from [...]`, `+ Registered scheduler [x]`, `  + Loaded persisted task [t]`, `+ Scheduler [x] started in [n]ms`, `+ Scheduler Service started in [n] ms`, `+ Shutting down scheduler [x]`, `+ Scheduler Service shutdown`, and lines for reloads and the file watcher. A new MatchBox home has a `scheduler` logger at `INFO` in `config/boxlang.json`; a home that was created earlier has none until you add one under `logging.loggers`, so it logs warnings and errors only.
 
 ### Reloading when the tasks file changes
 
@@ -163,7 +169,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
-- **Startup.** The command line starts the persisted tasks and the schedulers of `scheduler.schedulers` when it starts; the server and native binaries do not yet. The report does not list loaded schedulers.
+- **Server requests.** On the web server the scheduler runs in a VM of its own, so its tasks see the cache, datasources and files, not an application's variables. A `bx:schedule` call made while serving a request registers its task in that request's VM. The report does not list loaded schedulers.
 - **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
 - **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
