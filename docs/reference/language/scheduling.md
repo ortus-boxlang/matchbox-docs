@@ -49,7 +49,7 @@ A scheduler object has `task( name [, group] )`, `startup()`, `shutdown( [force 
 
 A task body that calls `sleep()` lets the other tasks run. A body that works without ever yielding holds up the others, because tasks share one thread.
 
-A shutdown closes the scheduler to new work and runs `onShutdown()`. When runs are in progress it finishes in the background, so `hasStarted()` stays true until the runs end or the grace is over.
+A shutdown closes the scheduler to new work and runs `onShutdown()`. When runs are in progress it finishes in the background, so `hasStarted()` stays true until the runs end or the grace is over. A scheduler that has stopped does not hold the program open: a script ends after `shutdown()` even when its tasks run only every hour.
 
 ## Scheduler classes
 
@@ -159,6 +159,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 - Each occurrence has one record in the cache. A machine waits a random moment, writes a claim, and reads it back twice before it believes it owns the occurrence.
 - The owner rewrites the record every `heartbeatSeconds` while the task runs, then records the outcome.
 - **An occurrence is never run twice.** If its machine dies, the record stays in flight and no other machine runs it again.
+- Each node writes a record (`nodeId`, `hostname`, `ip`, `startedAt`, `heartbeatAt`, and the task load) and each occurrence has a record that names the node that ran it (`nodeId`, `hostname`, `ip`, `status`, `claimedAt`, `finishedAt`). The hostname is the machine's name and the IP is the address that name resolves to, as in BoxLang.
 - `scheduler.clusterMode` is `eager` (the default: every node waits a random moment) or `balanced`: nodes publish their record and the task seconds they worked in the last minute, and the busier a node is, the longer it waits (up to 5 seconds) before it claims. The shortest period of a clustered task is 4 seconds in eager mode and 8 in balanced mode.
 - With `overlap` set to `skip` (the default), an occurrence is dropped while the previous one still runs on any machine.
 - `clusterTasks: true` makes every task clustered on a clustered node. A task that sets `onOneServer()` or `setCluster( false )` always wins.
@@ -171,6 +172,7 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
 - **Server requests.** On the web server the scheduler runs in a VM of its own, so its tasks see the cache, datasources and files, not an application's variables. A `bx:schedule` call made while serving a request registers its task in that request's VM. The report does not list loaded schedulers.
 - **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
+- **`bx:schedule`:** credentials are not saved, tasks are not started when the process starts, and `port`, `retryCount` retries and template tasks are not available. The report does not list loaded schedulers.
 - **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
 - **Cron** is a port of BoxLang's parser, so its messages and its fire times match.
