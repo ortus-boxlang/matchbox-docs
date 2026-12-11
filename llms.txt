@@ -118,6 +118,7 @@
 - [Query of queries](https://matchbox.boxlang.io/reference/jdbc/query-of-queries.md) ([HTML](https://matchbox.boxlang.io/reference/jdbc/query-of-queries/index.html))
 - [Querying](https://matchbox.boxlang.io/reference/jdbc/querying.md) ([HTML](https://matchbox.boxlang.io/reference/jdbc/querying/index.html))
 - [Running work at the same time](https://matchbox.boxlang.io/course/08-async.md) ([HTML](https://matchbox.boxlang.io/course/08-async/index.html))
+- [Scheduled Tasks](https://matchbox.boxlang.io/reference/language/scheduling.md) ([HTML](https://matchbox.boxlang.io/reference/language/scheduling/index.html))
 - [Scopes](https://matchbox.boxlang.io/reference/language/scopes.md) ([HTML](https://matchbox.boxlang.io/reference/language/scopes/index.html))
 - [SDK Reference](https://matchbox.boxlang.io/modules/native/sdk-reference.md) ([HTML](https://matchbox.boxlang.io/modules/native/sdk-reference/index.html))
 - [Sets](https://matchbox.boxlang.io/reference/language/sets.md) ([HTML](https://matchbox.boxlang.io/reference/language/sets/index.html))
