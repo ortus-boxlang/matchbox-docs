@@ -11,7 +11,7 @@ Serialization and parsing of JSON, YAML, TOML and XML. 27 entries. This page is 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
 | `dataNavigate` | `dataNavigate( ... )` | always |  |
-| `deserializeJSON` | `deserializeJSON( ... )`, `string.fromJSON( ... )` | always | Parses a JSON string into structs, arrays and simple values. |
+| `deserializeJSON` | `deserializeJSON( ... )`, `string.fromJSON( ... )`, `string.jsonDeserialize( ... )` | always | Parses a JSON string into structs, arrays and simple values. |
 | `deserializeTOML` | `deserializeTOML( ... )` | always | Parses a TOML string into structs, arrays and simple values. |
 | `deserializeYAML` | `deserializeYAML( ... )` | always | Parses a YAML string into structs, arrays and simple values. |
 | `isJSON` | `isJSON( ... )` | always | Returns true when the string is valid JSON. |
@@ -23,9 +23,9 @@ Serialization and parsing of JSON, YAML, TOML and XML. 27 entries. This page is 
 | `isXMLNode` | `isXMLNode( ... )` | always |  |
 | `isXMLRoot` | `isXMLRoot( ... )` | always |  |
 | `jsonDeserialize` | `jsonDeserialize( ... )` | always | Parses a JSON string. |
-| `jsonPrettify` | `jsonPrettify( ... )` | always | Reformats a JSON string with indentation. |
+| `jsonPrettify` | `jsonPrettify( ... )`, `string.jsonPrettify( ... )` | always | Reformats a JSON string with indentation. |
 | `jsonSerialize` | `jsonSerialize( ... )` | always | Converts a value to a JSON string. |
-| `serializeJSON` | `serializeJSON( ... )`, `array.toJSON( ... )`, `boolean.toJSON( ... )`, `number.toJSON( ... )`, `string.toJSON( ... )`, `struct.toJSON( ... )` | always | Converts a value to a JSON string. |
+| `serializeJSON` | `serializeJSON( ... )`, `array.toJSON( ... )`, `boolean.toJSON( ... )`, `number.toJSON( ... )`, `query.toJSON( ... )`, `string.toJSON( ... )`, `struct.toJSON( ... )` | always | Converts a value to a JSON string. |
 | `toScript` | `toScript( ... )` | always |  |
 | `xmlChildPos` | `xmlChildPos( ... )`, `xml.childPos( ... )` | always |  |
 | `xmlElemNew` | `xmlElemNew( ... )` | always |  |

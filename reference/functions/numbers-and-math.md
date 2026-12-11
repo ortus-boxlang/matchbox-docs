@@ -10,7 +10,7 @@ Arithmetic, rounding, trigonometry, random numbers, bit operations and number fo
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
-| `abs` | `abs( number )`, `number.abs()` | always | Returns the absolute value. Defined in the prelude and as a native function; the prelude definition is the one that runs. |
+| `abs` | `abs( ... )`, `number.abs( ... )` | always | Returns the absolute value. |
 | `acos` | `acos( ... )`, `number.acos( ... )` | always |  |
 | `asin` | `asin( ... )`, `number.asin( ... )` | always |  |
 | `atan` | `atan( ... )`, `number.atan( ... )`, `number.atn( ... )` | always |  |
@@ -33,14 +33,14 @@ Arithmetic, rounding, trigonometry, random numbers, bit operations and number fo
 | `exp` | `exp( ... )`, `number.exp( ... )` | always | Returns e raised to a power. |
 | `fix` | `fix( ... )`, `number.fix( ... )` | always | Removes the fractional part (rounds toward zero). |
 | `floor` | `floor( ... )`, `number.floor( ... )` | always | Rounds down to an integer. |
-| `formatBaseN` | `formatBaseN( ... )` | always | Converts a number to a string in the given base. |
+| `formatBaseN` | `formatBaseN( ... )`, `number.formatBaseN( ... )` | always | Converts a number to a string in the given base. |
 | `incrementValue` | `incrementValue( ... )`, `number.incrementValue( ... )` | always | Adds 1. |
-| `inputBaseN` | `inputBaseN( ... )` | always | Parses a string in the given base. |
+| `inputBaseN` | `inputBaseN( ... )`, `string.inputBaseN( ... )` | always | Parses a string in the given base. |
 | `int` | `int( ... )`, `number.int( ... )` | always |  |
 | `log` | `log( ... )`, `number.log( ... )` | always |  |
 | `log10` | `log10( ... )`, `number.log10( ... )` | always | Returns the base-10 logarithm. |
-| `max` | `max( n1, n2 )` | always | Returns the larger of two numbers. Defined in the prelude and as a native function; the prelude definition is the one that runs. |
-| `min` | `min( n1, n2 )` | always | Returns the smaller of two numbers. Defined in the prelude and as a native function; the prelude definition is the one that runs. |
+| `max` | `max( ... )`, `number.max( ... )` | always | Returns the larger of two numbers. |
+| `min` | `min( ... )`, `number.min( ... )` | always | Returns the smaller of two numbers. |
 | `numberFormat` | `numberFormat( ... )`, `number.numberFormat( ... )` | always | Formats a number with a mask such as "9,999.99". |
 | `pi` | `pi( ... )` | always | Returns pi. |
 | `precisionEvaluate` | `precisionEvaluate( ... )` | always |  |

@@ -8,17 +8,41 @@ order: 21
 
 Some built-in functions return native objects (a query, a file handle, a watcher, ...). These objects have their own methods, listed here by object. Method names are matched without regard to case. Web server, Lambda and TUI objects are only available in those runtimes or builds; the gate is shown for each object.
 
+## Attempt
+
+Gate: always. 18 methods.
+
+`get`, `getOrDefault`, `getOrFail`, `getOrSupply`, `hasFailed`, `ifEmpty`, `ifFailed`, `ifPresent`, `ifSuccessful`, `isEmpty`, `isNull`, `isPresent`, `map`, `orElse`, `orElseGet`, `orThrow`, `toString`, `wasSuccessful`
+
 ## Cache
 
+Gate: always. 27 methods.
+
+`clear`, `clearAll`, `clearByPrefix`, `clearQuiet`, `clearStats`, `get`, `getAsync`, `getCachedObjectMetadata`, `getCacheService`, `getConfig`, `getkeys`, `getName`, `getOrSet`, `getQuiet`, `getSize`, `getStats`, `getStoreMetadataKeyMap`, `getStoreMetadataReport`, `getType`, `isEnabled`, `isReportingEnabled`, `lookup`, `lookupQuiet`, `reap`, `set`, `setName`, `shutdown`
+
+## CacheEntry
+
+Gate: always. 13 methods.
+
+`cacheName`, `created`, `getMemento`, `hits`, `isEternal`, `key`, `lastAccessed`, `lastAccessTimeout`, `metadata`, `rawValue`, `timeout`, `toStruct`, `value`
+
+## CacheFilter
+
 Gate: always. 1 method.
 
-`getName`
+`test`
 
-## CacheName
+## CacheService
 
-Gate: always. 1 method.
+Gate: always. 18 methods.
 
-`getName`
+`clearAllCaches`, `createCache`, `createCacheIfAbsent`, `createDefaultCache`, `getCache`, `getDefaultCache`, `getProvider`, `getRegisteredCaches`, `getRegisteredProviders`, `hasCache`, `hasProvider`, `reapAllCaches`, `registerCache`, `registerProvider`, `removeAllCaches`, `removeProvider`, `replaceCache`, `shutdownCache`
+
+## CacheStats
+
+Gate: always. 12 methods.
+
+`evictionCount`, `expiredCount`, `garbageCollections`, `hitrate`, `hits`, `lastReapDateTime`, `misses`, `objectCount`, `reapCount`, `size`, `started`, `toStruct`
 
 ## Executor
 
@@ -28,11 +52,17 @@ Gate: always. 2 methods.
 
 ## File
 
-Gate: `bif-io`. 4 methods.
+Gate: `bif-io`. 11 methods.
 
 Created by fileOpen.
 
-`close`, `readLine`, `toString`, `writeLine`
+`append`, `close`, `isEof`, `read`, `readAll`, `readLine`, `seek`, `skipBytes`, `toString`, `write`, `writeLine`
+
+## Key
+
+Gate: always. 3 methods.
+
+`getName`, `getNameNoCase`, `toString`
 
 ## LambdaContext
 
@@ -60,17 +90,17 @@ Gate: `server`. 1 method.
 
 ## Query
 
-Gate: `bif-datasource`. 34 methods.
+Gate: `bif-datasource`. 40 methods.
 
 Created by queryNew. The properties recordCount and columnCount are available.
 
-`addColumn`, `addRow`, `append`, `clear`, `columnArray`, `columnCount`, `columnData`, `columnExists`, `columnList`, `currentRow`, `deleteColumn`, `deleteRow`, `getCell`, `getColumnList`, `getColumnMeta`, `getColumnNames`, `getResult`, `getRow`, `getRowAsStruct`, `insertAt`, `keyExists`, `len`, `length`, `prepend`, `recordCount`, `reverse`, `rowSwap`, `setCell`, `setRow`, `size`, `slice`, `sortColumn`, `toArrayOfStructs`, `toSet`
+`addColumn`, `addRow`, `append`, `cell`, `clear`, `columnArray`, `columnCount`, `columnData`, `columnExists`, `columnList`, `columnRef`, `currentRow`, `deleteColumn`, `deleteRow`, `getCell`, `getColumnList`, `getColumnMeta`, `getColumnNames`, `getResult`, `getRow`, `getRowAsStruct`, `insertAt`, `isEmpty`, `keyExists`, `len`, `length`, `prepend`, `recordCount`, `reorder`, `reverse`, `rowSwap`, `setCell`, `setCurrentRow`, `setRow`, `size`, `slice`, `sortColumn`, `toArray`, `toArrayOfStructs`, `toSet`
 
 ## RequestContext
 
-Gate: `server`. 40 methods.
+Gate: `server`. 44 methods.
 
-`clearSession`, `getCollection`, `getCookie`, `getCurrentRoute`, `getExcept`, `getHttpContent`, `getHttpCookie`, `getHttpHeader`, `getHttpMethod`, `getOnly`, `getPath`, `getPrivateCollection`, `getPrivateValue`, `getRequestMethod`, `getRouteParams`, `getSession`, `getSessionValue`, `getUrl`, `getValue`, `invalidateSession`, `isAjax`, `isJson`, `paramPrivateValue`, `paramSessionValue`, `paramValue`, `privateValueExists`, `renderData`, `renderHtml`, `renderJson`, `renderTemplate`, `renderText`, `sessionExists`, `setCookie`, `setHttpCookie`, `setHttpHeader`, `setHttpStatus`, `setSessionValue`, `setValue`, `setView`, `valueExists`
+`clearSession`, `getCollection`, `getCookie`, `getCurrentRoute`, `getExcept`, `getHttpContent`, `getHttpCookie`, `getHttpHeader`, `getHttpHeaderCount`, `getHttpHeaders`, `getHttpMethod`, `getOnly`, `getPath`, `getPrivateCollection`, `getPrivateValue`, `getQueryParams`, `getRemoteAddr`, `getRequestMethod`, `getRouteParams`, `getSession`, `getSessionValue`, `getUrl`, `getValue`, `invalidateSession`, `isAjax`, `isJson`, `paramPrivateValue`, `paramSessionValue`, `paramValue`, `privateValueExists`, `renderData`, `renderHtml`, `renderJson`, `renderTemplate`, `renderText`, `sessionExists`, `setCookie`, `setHttpCookie`, `setHttpHeader`, `setHttpStatus`, `setSessionValue`, `setValue`, `setView`, `valueExists`
 
 ## RouteGroup
 
@@ -80,9 +110,9 @@ Gate: `server`. 9 methods.
 
 ## ServerApp
 
-Gate: `server`. 11 methods.
+Gate: `server`. 12 methods.
 
-`buildWebhook`, `delete`, `enableWebsockets`, `get`, `group`, `listen`, `patch`, `post`, `put`, `use`, `webhook`
+`buildWebhook`, `delete`, `enableWebsockets`, `every`, `get`, `group`, `listen`, `patch`, `post`, `put`, `use`, `webhook`
 
 ## Soap
 
@@ -156,9 +186,9 @@ Gate: `bif-tui`. 6 methods.
 
 ## tui.TUI
 
-Gate: `bif-tui`. 14 methods.
+Gate: `bif-tui`. 24 methods.
 
-`begin_frame`, `clear`, `clear_widgets`, `end_frame`, `init`, `is_dirty`, `poll_event`, `print`, `render_widget`, `render_widget_z`, `set_dirty`, `set_mouse`, `shutdown`, `size`
+`begin_frame`, `border`, `capabilities`, `clear`, `clear_widgets`, `end_frame`, `fill`, `gradient`, `image_support`, `init`, `is_dirty`, `poll_event`, `print`, `raw`, `raw_pending`, `render_to_string`, `render_widget`, `render_widget_z`, `set_dirty`, `set_mouse`, `set_mouse_motion`, `shutdown`, `size`, `text`
 
 ## tui.VBox
 
@@ -186,9 +216,9 @@ Gate: always. 1 method.
 
 ## web
 
-Gate: `server`. 1 method.
+Gate: `server`. 2 methods.
 
-`server`
+`secureEquals`, `server`
 
 ## WebhookBuilder
 
@@ -200,4 +230,4 @@ Gate: `server`. 8 methods.
 
 Gate: `server`. 13 methods.
 
-`broadcastBytes`, `broadcastJson`, `broadcastMessage`, `broadcastText`, `close`, `getHttpHeader`, `getId`, `getPath`, `getUrl`, `sendbytes`, `sendjson`, `sendmessage`, `sendtext`
+`broadcastBytes`, `broadcastJson`, `broadcastMessage`, `broadcastText`, `close`, `getHttpHeader`, `getId`, `getPath`, `getUrl`, `sendBytes`, `sendJson`, `sendMessage`, `sendText`

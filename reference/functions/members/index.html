@@ -250,14 +250,14 @@
 		
 		
 		
-			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#array">array</a></li><li class="toc-level-2"><a href="#boolean">boolean</a></li><li class="toc-level-2"><a href="#datetime">datetime</a></li><li class="toc-level-2"><a href="#future">future</a></li><li class="toc-level-2"><a href="#number">number</a></li><li class="toc-level-2"><a href="#string">string</a></li><li class="toc-level-2"><a href="#struct">struct</a></li><li class="toc-level-2"><a href="#xml">xml</a></li></ul></details>
+			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#array">array</a></li><li class="toc-level-2"><a href="#boolean">boolean</a></li><li class="toc-level-2"><a href="#datetime">datetime</a></li><li class="toc-level-2"><a href="#future">future</a></li><li class="toc-level-2"><a href="#number">number</a></li><li class="toc-level-2"><a href="#query">query</a></li><li class="toc-level-2"><a href="#string">string</a></li><li class="toc-level-2"><a href="#struct">struct</a></li><li class="toc-level-2"><a href="#xml">xml</a></li></ul></details>
 		
 
 		
 		<p>A member call such as <code>&quot;abc&quot;.ucase()</code> or <code>items.map( fn )</code> is resolved by a fixed table in the VM (<code>resolve_member_method</code>). Each entry maps <code>(type, member name)</code> to a function and calls it with the value as the first argument. Names are matched without regard to case. A function that has no entry for a type cannot be called as a member on that type, even when the global function exists.</p>
 <p>Struct values also run any function stored under the member name in the struct itself, before the table is consulted. Class instances, native objects and Java objects use their own methods; see <a href="/reference/functions/objects/index.html">Native object methods</a>.</p>
 <h2 id="array"><a href="#array" id="array" name="array" class="anchor"></a>array</h2>
-<p>81 members.</p>
+<p>92 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
@@ -277,13 +277,17 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.deleteNoCase</code></td><td><code>arrayDeleteNoCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.difference</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.duplicate</code></td><td><code>duplicate</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.each</code></td><td><code>arrayEach</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.each</code></td><td>internal helper</td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.every</code></td><td><code>arrayEvery</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.every</code></td><td>internal helper</td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.filter</code></td><td><code>arrayFilter</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.filter</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.find</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.findAll</code></td><td><code>arrayFindAll</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.findAllNoCase</code></td><td><code>arrayFindAllNoCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.findFirst</code></td><td><code>arrayFindFirst</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.findNoCase</code></td><td><code>arrayFindNoCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.first</code></td><td><code>arrayFirst</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.flatMap</code></td><td><code>arrayFlatMap</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.flatten</code></td><td><code>arrayFlatten</code></td><td>always</td></tr>
@@ -295,24 +299,29 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.insertAt</code></td><td><code>arrayInsertAt</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.intersection</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isCaseSensitive</code></td><td>internal helper</td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isDefined</code></td><td><code>arrayIndexExists</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isDisjointFrom</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isEmpty</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isSubsetOf</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isSupersetOf</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.isSynchronized</code></td><td>internal helper</td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.join</code></td><td><code>arrayToList</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.last</code></td><td><code>arrayLast</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.len</code></td><td><code>len</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.length</code></td><td><code>len</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.map</code></td><td><code>arrayMap</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.map</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.max</code></td><td><code>arrayMax</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.median</code></td><td><code>arrayMedian</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.merge</code></td><td><code>arrayMerge</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.min</code></td><td><code>arrayMin</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.none</code></td><td><code>arrayNone</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.none</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.pop</code></td><td><code>arrayPop</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.prepend</code></td><td><code>arrayPrepend</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.push</code></td><td><code>arrayPush</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.range</code></td><td><code>arrayRange</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.reduce</code></td><td><code>arrayReduce</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.reduce</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.reduceRight</code></td><td><code>arrayReduceRight</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.reject</code></td><td><code>arrayReject</code></td><td>always</td></tr>
@@ -325,6 +334,7 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.shift</code></td><td><code>arrayShift</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.size</code></td><td><code>len</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.slice</code></td><td><code>arraySlice</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.some</code></td><td><code>arraySome</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.some</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.sort</code></td><td><code>arraySort</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.splice</code></td><td><code>arraySplice</code></td><td>always</td></tr>
@@ -333,6 +343,7 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.symmetricDifference</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toArray</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toJSON</code></td><td><code>serializeJSON</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toList</code></td><td><code>arrayToList</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toList</code></td><td>internal helper</td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toModifiable</code></td><td><code>toModifiable</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>array.toSet</code></td><td><code>toSet</code></td><td>always</td></tr>
@@ -359,7 +370,7 @@
 </tbody>
 </table></div>
 <h2 id="datetime"><a href="#datetime" id="datetime" name="datetime" class="anchor"></a>datetime</h2>
-<p>37 members.</p>
+<p>38 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
@@ -383,6 +394,7 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.getNumericDate</code></td><td><code>getNumericDate</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.getTime</code></td><td><code>getTime</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.getTimezone</code></td><td><code>getTimezone</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.hash</code></td><td><code>hash</code></td><td><code>bif-crypto</code></td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.hour</code></td><td><code>hour</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.len</code></td><td><code>len</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>datetime.millisecond</code></td><td><code>millisecond</code></td><td>always</td></tr>
@@ -405,7 +417,7 @@
 </tbody>
 </table></div>
 <h2 id="future"><a href="#future" id="future" name="future" class="anchor"></a>future</h2>
-<p>11 members.</p>
+<p>12 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
@@ -418,6 +430,7 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.getAsAttempt</code></td><td><code>futureGetAsAttempt</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.getOrDefault</code></td><td><code>futureGetOrDefault</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.isCompletedExceptionally</code></td><td><code>futureIsCompletedExceptionally</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.isDone</code></td><td><code>futureIsDone</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.joinOrDefault</code></td><td><code>futureJoinOrDefault</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.onError</code></td><td><code>futureOnError</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>future.orTimeout</code></td><td><code>futureOrTimeout</code></td><td>always</td></tr>
@@ -425,7 +438,7 @@
 </tbody>
 </table></div>
 <h2 id="number"><a href="#number" id="number" name="number" class="anchor"></a>number</h2>
-<p>28 members.</p>
+<p>31 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
@@ -445,12 +458,15 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.exp</code></td><td><code>exp</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.fix</code></td><td><code>fix</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.floor</code></td><td><code>floor</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.formatBaseN</code></td><td><code>formatBaseN</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.incrementValue</code></td><td><code>incrementValue</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.int</code></td><td><code>int</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.len</code></td><td><code>len</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.length</code></td><td><code>len</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.log</code></td><td><code>log</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.log10</code></td><td><code>log10</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.max</code></td><td><code>max</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.min</code></td><td><code>min</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.numberFormat</code></td><td><code>numberFormat</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.round</code></td><td><code>round</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.sgn</code></td><td><code>sgn</code></td><td>always</td></tr>
@@ -461,8 +477,26 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>number.trueFalseFormat</code></td><td><code>booleanFormat</code></td><td>always</td></tr>
 </tbody>
 </table></div>
+<h2 id="query"><a href="#query" id="query" name="query" class="anchor"></a>query</h2>
+<p>9 members.</p>
+<div class="bxsites-table-wrap"><table class="table">
+<thead>
+<tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
+</thead>
+<tbody>
+<tr><td><code>query.each</code></td><td><code>queryEach</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.every</code></td><td><code>queryEvery</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.filter</code></td><td><code>queryFilter</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.map</code></td><td><code>queryMap</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.none</code></td><td><code>queryNone</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.reduce</code></td><td><code>queryReduce</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.some</code></td><td><code>querySome</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.sort</code></td><td><code>querySort</code></td><td><code>bif-datasource</code></td></tr>
+<tr><td><code>query.toJSON</code></td><td><code>serializeJSON</code></td><td>always</td></tr>
+</tbody>
+</table></div>
 <h2 id="string"><a href="#string" id="string" name="string" class="anchor"></a>string</h2>
-<p>125 members.</p>
+<p>144 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
@@ -499,9 +533,12 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.hmac</code></td><td><code>hmac</code></td><td><code>bif-crypto</code></td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.hour</code></td><td><code>hour</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.indexOf</code></td><td><code>indexOf</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.inputBaseN</code></td><td><code>inputBaseN</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.insert</code></td><td><code>insert</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.isEmpty</code></td><td><code>isEmpty</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.jsFormat</code></td><td><code>jsStringFormat</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.jsonDeserialize</code></td><td><code>deserializeJSON</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.jsonPrettify</code></td><td><code>jsonPrettify</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.jsStringFormat</code></td><td><code>jsStringFormat</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.kebabCase</code></td><td><code>kebabCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.lcase</code></td><td><code>lcase</code></td><td>always</td></tr>
@@ -523,17 +560,25 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listFirst</code></td><td><code>listFirst</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listGetAt</code></td><td><code>listGetAt</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listGetToken</code></td><td><code>getToken</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listIndexExists</code></td><td><code>listIndexExists</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listInsertAt</code></td><td><code>listInsertAt</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listItemTrim</code></td><td><code>listItemTrim</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listLast</code></td><td><code>listLast</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listLen</code></td><td><code>listLen</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listMap</code></td><td><code>listMap</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listNone</code></td><td><code>listNone</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listPrepend</code></td><td><code>listPrepend</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listQualify</code></td><td><code>listQualify</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listReduce</code></td><td><code>listReduce</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listReduceRight</code></td><td><code>listReduceRight</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listRemoveDuplicates</code></td><td><code>listRemoveDuplicates</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listRest</code></td><td><code>listRest</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listSetAt</code></td><td><code>listSetAt</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listSome</code></td><td><code>listSome</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listSort</code></td><td><code>listSort</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listToArray</code></td><td><code>listToArray</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listToSet</code></td><td><code>listToSet</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listTrim</code></td><td><code>listCompact</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listValueCount</code></td><td><code>listValueCount</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.listValueCountNoCase</code></td><td><code>listValueCountNoCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.ljustify</code></td><td><code>ljustify</code></td><td>always</td></tr>
@@ -546,6 +591,7 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.monthAsString</code></td><td><code>monthAsString</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.monthShortAsString</code></td><td><code>monthShortAsString</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.paragraphFormat</code></td><td><code>paragraphFormat</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.parseDateTime</code></td><td><code>parseDateTime</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.pascalCase</code></td><td><code>pascalCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.quarter</code></td><td><code>quarter</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.reduce</code></td><td><code>stringReduce</code></td><td>always</td></tr>
@@ -576,8 +622,14 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.startsWith</code></td><td><code>stringStartsWith</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.startsWithNoCase</code></td><td><code>stringStartsWithNoCase</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.stringBind</code></td><td><code>stringBind</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.stringReduceRight</code></td><td><code>stringReduceRight</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.stringSome</code></td><td><code>stringSome</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.stringSort</code></td><td><code>stringSort</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.stripCR</code></td><td><code>stripCR</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.timeFormat</code></td><td><code>timeFormat</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toAST</code></td><td><code>boxAST</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toBase64</code></td><td><code>toBase64</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toBinary</code></td><td><code>toBinary</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toDateTime</code></td><td><code>parseDateTime</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toJSON</code></td><td><code>serializeJSON</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.toLowerCase</code></td><td><code>lcase</code></td><td>always</td></tr>
@@ -593,37 +645,55 @@
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.wrap</code></td><td><code>wrap</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.xmlFormat</code></td><td><code>xmlFormat</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.year</code></td><td><code>year</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>string.yesNoFormat</code></td><td><code>yesNoFormat</code></td><td>always</td></tr>
 </tbody>
 </table></div>
 <h2 id="struct"><a href="#struct" id="struct" name="struct" class="anchor"></a>struct</h2>
-<p>23 members.</p>
+<p>40 members.</p>
 <div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Calls</th><th>Gate</th></tr>
 </thead>
 <tbody>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.append</code></td><td><code>structAppend</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.clear</code></td><td><code>structClear</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.copy</code></td><td><code>structCopy</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.count</code></td><td><code>len</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.delete</code></td><td><code>structDelete</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.duplicate</code></td><td><code>duplicate</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.each</code></td><td><code>structEach</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.equals</code></td><td><code>structEquals</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.every</code></td><td><code>structEvery</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.exists</code></td><td><code>structKeyExists</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.filter</code></td><td><code>structFilter</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.find</code></td><td><code>structFind</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.findKey</code></td><td><code>structFindKey</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.findValue</code></td><td><code>structFindValue</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.getMetadata</code></td><td><code>structGetMetadata</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.hash</code></td><td><code>hash</code></td><td><code>bif-crypto</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.insert</code></td><td><code>structInsert</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.isCaseSensitive</code></td><td><code>structIsCaseSensitive</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.isEmpty</code></td><td><code>structIsEmpty</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.isOrdered</code></td><td><code>structIsOrdered</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.keyArray</code></td><td><code>structKeyArray</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.keyExists</code></td><td><code>structKeyExists</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.keyList</code></td><td><code>structKeyList</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.keySet</code></td><td><code>structKeySet</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.keyTranslate</code></td><td><code>structKeyTranslate</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.len</code></td><td><code>len</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.map</code></td><td><code>structMap</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.none</code></td><td><code>structNone</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.reduce</code></td><td><code>structReduce</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.some</code></td><td><code>structSome</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.sort</code></td><td><code>structSort</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toJSON</code></td><td><code>serializeJSON</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toModifiable</code></td><td><code>toModifiable</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toQueryString</code></td><td><code>structToQueryString</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toSorted</code></td><td><code>structToSorted</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toString</code></td><td><code>toString</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.toUnmodifiable</code></td><td><code>toUnmodifiable</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.update</code></td><td><code>structUpdate</code></td><td>always</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.valueArray</code></td><td><code>structValueArray</code></td><td>always</td></tr>
 <tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>struct.valueSet</code></td><td><code>structValueSet</code></td><td>always</td></tr>
 </tbody>
 </table></div>
@@ -647,7 +717,7 @@
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/reference/functions/members.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/reference/functions/members.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 11, 2026, 1&#x3a;49&#x3a;56 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Member%20Functions&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Freference%2Ffunctions%2Fmembers%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/reference/functions/members.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/reference/functions/members.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 11, 2026, 3&#x3a;22&#x3a;34 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Member%20Functions&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Freference%2Ffunctions%2Fmembers%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 
@@ -691,7 +761,7 @@
 			
 			
 				<aside class="col-xl-2 toc-sidebar d-none d-xl-block">
-					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#array">array</a></li><li class="toc-level-2"><a href="#boolean">boolean</a></li><li class="toc-level-2"><a href="#datetime">datetime</a></li><li class="toc-level-2"><a href="#future">future</a></li><li class="toc-level-2"><a href="#number">number</a></li><li class="toc-level-2"><a href="#string">string</a></li><li class="toc-level-2"><a href="#struct">struct</a></li><li class="toc-level-2"><a href="#xml">xml</a></li></ul></nav>
+					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#array">array</a></li><li class="toc-level-2"><a href="#boolean">boolean</a></li><li class="toc-level-2"><a href="#datetime">datetime</a></li><li class="toc-level-2"><a href="#future">future</a></li><li class="toc-level-2"><a href="#number">number</a></li><li class="toc-level-2"><a href="#query">query</a></li><li class="toc-level-2"><a href="#string">string</a></li><li class="toc-level-2"><a href="#struct">struct</a></li><li class="toc-level-2"><a href="#xml">xml</a></li></ul></nav>
 				</aside>
 			
 		</div>

@@ -12,7 +12,7 @@ Struct values also run any function stored under the member name in the struct i
 
 ## array
 
-81 members.
+92 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
@@ -30,13 +30,17 @@ Struct values also run any function stored under the member name in the struct i
 | `array.deleteNoCase` | `arrayDeleteNoCase` | always |
 | `array.difference` | internal helper | always |
 | `array.duplicate` | `duplicate` | always |
+| `array.each` | `arrayEach` | always |
 | `array.each` | internal helper | always |
+| `array.every` | `arrayEvery` | always |
 | `array.every` | internal helper | always |
+| `array.filter` | `arrayFilter` | always |
 | `array.filter` | internal helper | always |
 | `array.find` | internal helper | always |
 | `array.findAll` | `arrayFindAll` | always |
 | `array.findAllNoCase` | `arrayFindAllNoCase` | always |
 | `array.findFirst` | `arrayFindFirst` | always |
+| `array.findNoCase` | `arrayFindNoCase` | always |
 | `array.first` | `arrayFirst` | always |
 | `array.flatMap` | `arrayFlatMap` | always |
 | `array.flatten` | `arrayFlatten` | always |
@@ -48,24 +52,29 @@ Struct values also run any function stored under the member name in the struct i
 | `array.insertAt` | `arrayInsertAt` | always |
 | `array.intersection` | internal helper | always |
 | `array.isCaseSensitive` | internal helper | always |
+| `array.isDefined` | `arrayIndexExists` | always |
 | `array.isDisjointFrom` | internal helper | always |
 | `array.isEmpty` | internal helper | always |
 | `array.isSubsetOf` | internal helper | always |
 | `array.isSupersetOf` | internal helper | always |
 | `array.isSynchronized` | internal helper | always |
+| `array.join` | `arrayToList` | always |
 | `array.last` | `arrayLast` | always |
 | `array.len` | `len` | always |
 | `array.length` | `len` | always |
+| `array.map` | `arrayMap` | always |
 | `array.map` | internal helper | always |
 | `array.max` | `arrayMax` | always |
 | `array.median` | `arrayMedian` | always |
 | `array.merge` | `arrayMerge` | always |
 | `array.min` | `arrayMin` | always |
+| `array.none` | `arrayNone` | always |
 | `array.none` | internal helper | always |
 | `array.pop` | `arrayPop` | always |
 | `array.prepend` | `arrayPrepend` | always |
 | `array.push` | `arrayPush` | always |
 | `array.range` | `arrayRange` | always |
+| `array.reduce` | `arrayReduce` | always |
 | `array.reduce` | internal helper | always |
 | `array.reduceRight` | `arrayReduceRight` | always |
 | `array.reject` | `arrayReject` | always |
@@ -78,6 +87,7 @@ Struct values also run any function stored under the member name in the struct i
 | `array.shift` | `arrayShift` | always |
 | `array.size` | `len` | always |
 | `array.slice` | `arraySlice` | always |
+| `array.some` | `arraySome` | always |
 | `array.some` | internal helper | always |
 | `array.sort` | `arraySort` | always |
 | `array.splice` | `arraySplice` | always |
@@ -86,6 +96,7 @@ Struct values also run any function stored under the member name in the struct i
 | `array.symmetricDifference` | internal helper | always |
 | `array.toArray` | internal helper | always |
 | `array.toJSON` | `serializeJSON` | always |
+| `array.toList` | `arrayToList` | always |
 | `array.toList` | internal helper | always |
 | `array.toModifiable` | `toModifiable` | always |
 | `array.toSet` | `toSet` | always |
@@ -110,7 +121,7 @@ Struct values also run any function stored under the member name in the struct i
 
 ## datetime
 
-37 members.
+38 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
@@ -132,6 +143,7 @@ Struct values also run any function stored under the member name in the struct i
 | `datetime.getNumericDate` | `getNumericDate` | always |
 | `datetime.getTime` | `getTime` | always |
 | `datetime.getTimezone` | `getTimezone` | always |
+| `datetime.hash` | `hash` | `bif-crypto` |
 | `datetime.hour` | `hour` | always |
 | `datetime.len` | `len` | always |
 | `datetime.millisecond` | `millisecond` | always |
@@ -154,7 +166,7 @@ Struct values also run any function stored under the member name in the struct i
 
 ## future
 
-11 members.
+12 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
@@ -165,6 +177,7 @@ Struct values also run any function stored under the member name in the struct i
 | `future.getAsAttempt` | `futureGetAsAttempt` | always |
 | `future.getOrDefault` | `futureGetOrDefault` | always |
 | `future.isCompletedExceptionally` | `futureIsCompletedExceptionally` | always |
+| `future.isDone` | `futureIsDone` | always |
 | `future.joinOrDefault` | `futureJoinOrDefault` | always |
 | `future.onError` | `futureOnError` | always |
 | `future.orTimeout` | `futureOrTimeout` | always |
@@ -172,7 +185,7 @@ Struct values also run any function stored under the member name in the struct i
 
 ## number
 
-28 members.
+31 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
@@ -190,12 +203,15 @@ Struct values also run any function stored under the member name in the struct i
 | `number.exp` | `exp` | always |
 | `number.fix` | `fix` | always |
 | `number.floor` | `floor` | always |
+| `number.formatBaseN` | `formatBaseN` | always |
 | `number.incrementValue` | `incrementValue` | always |
 | `number.int` | `int` | always |
 | `number.len` | `len` | always |
 | `number.length` | `len` | always |
 | `number.log` | `log` | always |
 | `number.log10` | `log10` | always |
+| `number.max` | `max` | always |
+| `number.min` | `min` | always |
 | `number.numberFormat` | `numberFormat` | always |
 | `number.round` | `round` | always |
 | `number.sgn` | `sgn` | always |
@@ -205,9 +221,25 @@ Struct values also run any function stored under the member name in the struct i
 | `number.toJSON` | `serializeJSON` | always |
 | `number.trueFalseFormat` | `booleanFormat` | always |
 
+## query
+
+9 members.
+
+| Member | Calls | Gate |
+| --- | --- | --- |
+| `query.each` | `queryEach` | `bif-datasource` |
+| `query.every` | `queryEvery` | `bif-datasource` |
+| `query.filter` | `queryFilter` | `bif-datasource` |
+| `query.map` | `queryMap` | `bif-datasource` |
+| `query.none` | `queryNone` | `bif-datasource` |
+| `query.reduce` | `queryReduce` | `bif-datasource` |
+| `query.some` | `querySome` | `bif-datasource` |
+| `query.sort` | `querySort` | `bif-datasource` |
+| `query.toJSON` | `serializeJSON` | always |
+
 ## string
 
-125 members.
+144 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
@@ -242,9 +274,12 @@ Struct values also run any function stored under the member name in the struct i
 | `string.hmac` | `hmac` | `bif-crypto` |
 | `string.hour` | `hour` | always |
 | `string.indexOf` | `indexOf` | always |
+| `string.inputBaseN` | `inputBaseN` | always |
 | `string.insert` | `insert` | always |
 | `string.isEmpty` | `isEmpty` | always |
 | `string.jsFormat` | `jsStringFormat` | always |
+| `string.jsonDeserialize` | `deserializeJSON` | always |
+| `string.jsonPrettify` | `jsonPrettify` | always |
 | `string.jsStringFormat` | `jsStringFormat` | always |
 | `string.kebabCase` | `kebabCase` | always |
 | `string.lcase` | `lcase` | always |
@@ -266,17 +301,25 @@ Struct values also run any function stored under the member name in the struct i
 | `string.listFirst` | `listFirst` | always |
 | `string.listGetAt` | `listGetAt` | always |
 | `string.listGetToken` | `getToken` | always |
+| `string.listIndexExists` | `listIndexExists` | always |
+| `string.listInsertAt` | `listInsertAt` | always |
+| `string.listItemTrim` | `listItemTrim` | always |
 | `string.listLast` | `listLast` | always |
 | `string.listLen` | `listLen` | always |
 | `string.listMap` | `listMap` | always |
 | `string.listNone` | `listNone` | always |
+| `string.listPrepend` | `listPrepend` | always |
 | `string.listQualify` | `listQualify` | always |
+| `string.listReduce` | `listReduce` | always |
 | `string.listReduceRight` | `listReduceRight` | always |
 | `string.listRemoveDuplicates` | `listRemoveDuplicates` | always |
 | `string.listRest` | `listRest` | always |
+| `string.listSetAt` | `listSetAt` | always |
 | `string.listSome` | `listSome` | always |
 | `string.listSort` | `listSort` | always |
+| `string.listToArray` | `listToArray` | always |
 | `string.listToSet` | `listToSet` | always |
+| `string.listTrim` | `listCompact` | always |
 | `string.listValueCount` | `listValueCount` | always |
 | `string.listValueCountNoCase` | `listValueCountNoCase` | always |
 | `string.ljustify` | `ljustify` | always |
@@ -289,6 +332,7 @@ Struct values also run any function stored under the member name in the struct i
 | `string.monthAsString` | `monthAsString` | always |
 | `string.monthShortAsString` | `monthShortAsString` | always |
 | `string.paragraphFormat` | `paragraphFormat` | always |
+| `string.parseDateTime` | `parseDateTime` | always |
 | `string.pascalCase` | `pascalCase` | always |
 | `string.quarter` | `quarter` | always |
 | `string.reduce` | `stringReduce` | always |
@@ -319,8 +363,14 @@ Struct values also run any function stored under the member name in the struct i
 | `string.startsWith` | `stringStartsWith` | always |
 | `string.startsWithNoCase` | `stringStartsWithNoCase` | always |
 | `string.stringBind` | `stringBind` | always |
+| `string.stringReduceRight` | `stringReduceRight` | always |
+| `string.stringSome` | `stringSome` | always |
+| `string.stringSort` | `stringSort` | always |
 | `string.stripCR` | `stripCR` | always |
 | `string.timeFormat` | `timeFormat` | always |
+| `string.toAST` | `boxAST` | always |
+| `string.toBase64` | `toBase64` | always |
+| `string.toBinary` | `toBinary` | always |
 | `string.toDateTime` | `parseDateTime` | always |
 | `string.toJSON` | `serializeJSON` | always |
 | `string.toLowerCase` | `lcase` | always |
@@ -336,35 +386,53 @@ Struct values also run any function stored under the member name in the struct i
 | `string.wrap` | `wrap` | always |
 | `string.xmlFormat` | `xmlFormat` | always |
 | `string.year` | `year` | always |
+| `string.yesNoFormat` | `yesNoFormat` | always |
 
 ## struct
 
-23 members.
+40 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
 | `struct.append` | `structAppend` | always |
+| `struct.clear` | `structClear` | always |
+| `struct.copy` | `structCopy` | always |
 | `struct.count` | `len` | always |
+| `struct.delete` | `structDelete` | always |
 | `struct.duplicate` | `duplicate` | always |
 | `struct.each` | `structEach` | always |
 | `struct.equals` | `structEquals` | always |
+| `struct.every` | `structEvery` | always |
 | `struct.exists` | `structKeyExists` | always |
+| `struct.filter` | `structFilter` | always |
 | `struct.find` | `structFind` | always |
 | `struct.findKey` | `structFindKey` | always |
+| `struct.findValue` | `structFindValue` | always |
 | `struct.getMetadata` | `structGetMetadata` | always |
+| `struct.hash` | `hash` | `bif-crypto` |
+| `struct.insert` | `structInsert` | always |
 | `struct.isCaseSensitive` | `structIsCaseSensitive` | always |
 | `struct.isEmpty` | `structIsEmpty` | always |
 | `struct.isOrdered` | `structIsOrdered` | always |
+| `struct.keyArray` | `structKeyArray` | always |
 | `struct.keyExists` | `structKeyExists` | always |
+| `struct.keyList` | `structKeyList` | always |
 | `struct.keySet` | `structKeySet` | always |
 | `struct.keyTranslate` | `structKeyTranslate` | always |
 | `struct.len` | `len` | always |
+| `struct.map` | `structMap` | always |
+| `struct.none` | `structNone` | always |
+| `struct.reduce` | `structReduce` | always |
+| `struct.some` | `structSome` | always |
+| `struct.sort` | `structSort` | always |
 | `struct.toJSON` | `serializeJSON` | always |
 | `struct.toModifiable` | `toModifiable` | always |
 | `struct.toQueryString` | `structToQueryString` | always |
 | `struct.toSorted` | `structToSorted` | always |
 | `struct.toString` | `toString` | always |
 | `struct.toUnmodifiable` | `toUnmodifiable` | always |
+| `struct.update` | `structUpdate` | always |
+| `struct.valueArray` | `structValueArray` | always |
 | `struct.valueSet` | `structValueSet` | always |
 
 ## xml
