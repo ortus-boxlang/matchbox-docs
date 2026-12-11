@@ -41,7 +41,7 @@ Function names are not case sensitive; the pages show the usual spelling.
 | [Locales and Currency](i18n.md) | 13 | 1 |
 | [HTTP and Network](http.md) | 3 |  |
 | [ESP32](esp32.md) | 29 |  |
-| [Native Object Methods](objects.md) | 345 |  |
+| [Native Object Methods](objects.md) | 497 |  |
 | [Member functions](members.md) | 375 | |
 
 ## Counts
@@ -49,7 +49,7 @@ Function names are not case sensitive; the pages show the usual spelling.
 - Global functions: 631. 564 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
 - ESP32 firmware functions: 29 (included in the global count above).
 - Member functions on built-in types: 375.
-- Native object methods: 345.
+- Native object methods: 497.
 - Internal helper functions that only back the member table (`boxSet*`, `arrayAppendMember`) are not listed: 31.
 
 ## Feature gates

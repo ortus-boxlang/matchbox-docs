@@ -652,7 +652,35 @@ const NATIVE_OBJECT_FILES = [
   'crates/matchbox-vm/src/datasource/mod.rs', 'crates/matchbox-server/src/app_server.rs', 'crates/matchbox-server/src/websocket.rs',
   'crates/matchbox-lambda-runner/src/lib.rs', 'crates/matchbox-tui/src/widget.rs', 'crates/matchbox-tui/src/lib.rs',
   'crates/matchbox-tui/src/terminal.rs', 'crates/matchbox-tui/src/rendering_context.rs',
+  'crates/matchbox-vm/src/bifs/duration.rs', 'crates/matchbox-vm/src/bifs/scheduler.rs', 'crates/matchbox-vm/src/bifs/transaction.rs',
+  'crates/matchbox-vm/src/bifs/ast_visit.rs', 'crates/matchbox-vm/src/datasource/events.rs', 'crates/matchbox-vm/src/vm/bx_meta.rs',
+  'crates/matchbox-server/src/app_server/workers.rs',
+  // Scanned so that a new object in them is noticed; their objects are internal (see skipped below).
+  'crates/matchbox-vm/src/module_services.rs', 'crates/matchbox-vm/src/vm/component_runtime.rs', 'crates/matchbox-vm/src/vm/contexts.rs',
 ];
+
+/**
+ * Exact spellings of native object methods so word splitting cannot get them wrong (`cron`, `onWeekends`).
+ * Taken from the BoxLang classes the objects mirror (ScheduledTask, BaseScheduler, PendingQuery,
+ * ExecutedQuery, Transaction, BoxConnection) and from the JDK (Duration, ZoneId, TimeUnit, Class).
+ */
+const METHOD_NAMES = new Map([
+  '$class', 'abs', 'between', 'clearTasks', 'commit', 'compareTo', 'configure', 'cron', 'delay', 'disable', 'edge', 'enable', 'endOn', 'endOnTime',
+  'equals', 'every', 'everyDay', 'everyDayAt', 'everyHour', 'everyHourAt', 'everyMinute', 'everyMonth', 'everyMonthOn', 'everySecond', 'everyWeek',
+  'everyWeekOn', 'everyYear', 'everyYearOn', 'getAutoCommit', 'getBoxConnection', 'getCacheKey', 'getCatalog', 'getClass', 'getConnection',
+  'getContext', 'getDatasource', 'getGeneratedKey', 'getId', 'getIsolationLevel', 'getMeta', 'getName', 'getNano', 'getOriginalName',
+  'getOriginalSql', 'getParameterValues', 'getQueryMeta', 'getRecordCount', 'getRegisteredTasks', 'getResults', 'getResultsAsArray',
+  'getResultsAsStruct', 'getSavepoints', 'getSchedulerName', 'getSeconds', 'getSimpleName', 'getSql', 'getSQLWithParamValues', 'getTarget',
+  'getTaskRecord', 'getTaskStats', 'getTimezone', 'getTransactionIsolation', 'getUniqueName', 'hasStarted', 'hasTask', 'inDays', 'inHours',
+  'inMicroseconds', 'inMilliseconds', 'inMinutes', 'inNanoseconds', 'inSeconds', 'isClosed', 'isNegative', 'isReadOnly', 'isRunning',
+  'isShuttingDown', 'isZero', 'kinds', 'lex', 'meta', 'minus', 'multipliedBy', 'name', 'negated', 'onFirstBusinessDayOfTheMonth', 'onFridays',
+  'onLastBusinessDayOfTheMonth', 'onMondays', 'onOneServer', 'onSaturdays', 'onShutdown', 'onStartup', 'onSundays', 'onThursdays', 'onTuesdays',
+  'onWednesdays', 'onWeekdays', 'onWeekends', 'plus', 'position', 'registerChangeListener', 'releaseSavepoint', 'removeChangeListener', 'removeTask',
+  'restart', 'returnType', 'rollback', 'setCluster', 'setDayOfTheMonth', 'setDayOfTheWeek', 'setDisabled', 'setFirstBusinessDay', 'setGroup',
+  'setLastBusinessDay', 'setMethod', 'setNoOverlaps', 'setSavepoint', 'setSchedulerName', 'setTimezone', 'setWeekdays', 'setWeekends', 'shutdown',
+  'spacedDelay', 'startOn', 'startOnTime', 'startup', 'startupTask', 'status', 'submit', 'task', 'text', 'toDays', 'toHours', 'toMillis',
+  'toMinutes', 'toNanos', 'toSeconds', 'toString', 'toStruct', 'typeName', 'withNoOverlaps', 'xtask',
+].map((n) => [n.toLowerCase(), n]));
 
 /** Native object classes: label shown in the docs, the gate and an optional origin. */
 const OBJECTS = {
@@ -668,6 +696,20 @@ const OBJECTS = {
   AttemptObject: { label: 'Attempt', gate: 'always' },
   FilterObject: { label: 'CacheFilter', gate: 'always' },
   KeyObject: { label: 'Key', gate: 'always' },
+  DurationObject: { label: 'Duration', gate: 'always' },
+  TimeUnitObject: { label: 'TimeUnit', gate: 'always' },
+  ZoneObject: { label: 'Zone', gate: 'always' },
+  SchedulerObject: { label: 'Scheduler', gate: 'always' },
+  TaskObject: { label: 'ScheduledTask', gate: 'always' },
+  View: { label: 'AstNode', gate: 'always' },
+  BxMeta: { label: '$bx', gate: 'always' },
+  ClassName: { label: '$bx.$class', gate: 'always' },
+  TransactionObject: { label: 'Transaction', gate: 'bif-datasource' },
+  ConnectionObject: { label: 'TransactionConnection', gate: 'bif-datasource' },
+  PendingQuery: { label: 'PendingQuery', gate: 'bif-datasource' },
+  ExecutedQuery: { label: 'ExecutedQuery', gate: 'bif-datasource' },
+  DataSourceRef: { label: 'QueryDataSource', gate: 'bif-datasource' },
+  WorkerObject: { label: 'Worker', gate: 'server', notWasm: true },
   ExecutorObject: { label: 'Executor', gate: 'always' },
   SoapClient: { label: 'Soap', gate: 'always' },
   BxQuery: { label: 'Query', gate: 'bif-datasource' },
@@ -867,14 +909,14 @@ function buildModel(boxlang) {
   for (const o of objRaw.sort((a, b) => (a.object + '.' + a.method < b.object + '.' + b.method ? -1 : 1))) {
     const info = OBJECTS[o.object];
     if (!info) {
-      if (['JavaClassPlaceholder', 'VariablesScopeProxy', 'JniObject', 'MathRng', 'StaticFilesMiddlewareObject', 'NotFoundHandlerObject', 'BxQueryColumn'].includes(o.object)) continue;
+      if (['JavaClassPlaceholder', 'VariablesScopeProxy', 'JniObject', 'MathRng', 'StaticFilesMiddlewareObject', 'NotFoundHandlerObject', 'BxQueryColumn', 'BodyResult', 'ExecutionContext', 'ModuleRecord'].includes(o.object)) continue;
       throw new Error(`native object ${o.object} (${o.file}:${o.line}) is not described in OBJECTS`);
     }
     const key = `${info.label}.${o.method}`;
     if (seen.has(key)) continue;
     seen.add(key);
     methods.push({
-      name: segment(o.method),
+      name: METHOD_NAMES.get(o.method) ?? segment(o.method),
       kind: 'method',
       receiver: info.label,
       category: 'objects',
