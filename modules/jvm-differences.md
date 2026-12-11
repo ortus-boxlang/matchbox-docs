@@ -22,8 +22,8 @@ MatchBox follows BoxLang's module system: the same package layout, `ModuleConfig
 | `java:` classes | The real Java classes | [Class providers](capabilities/class-providers.md) |
 | Services, schedulers, cache providers, JDBC drivers | Yes | No |
 | Hot reload, `boxModuleReload()` | Yes | No: it throws |
-| Compiled single-file modules | JAR in `modules/` | `.bxb` bundle, built with `--build-module` (0.14.0) |
-| Module files read at run time | Classpath resources in the JAR | `resources/` folder, read with `resourceRead( "path@module" )` (0.14.0) |
+| Compiled single-file modules | JAR in `modules/` | `.bxb` bundle, built with `--build-module` (1.0.0) |
+| Module files read at run time | Classpath resources in the JAR | `resources/` folder, read with `resourceRead( "path@module" )` (1.0.0) |
 
 ## What is the same
 

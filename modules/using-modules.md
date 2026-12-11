@@ -136,7 +136,7 @@ cp greeter.bxb ~/.config/myapp/modules/
 ./app
 ```
 
-*Added in 0.14.0.* See [Shipping a Module](shipping-modules.md).
+*Added in 1.0.0.* See [Shipping a Module](shipping-modules.md).
 
 !!! note "Targets"
     Native plugins are prebuilt desktop libraries. Pure BoxLang modules work wherever MatchBox runs; modules with native plugins currently target desktop operating systems, not ESP32 or WebAssembly.

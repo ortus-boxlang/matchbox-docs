@@ -93,7 +93,7 @@ The zip above carries the BoxLang parts as source. To let users add the MatchBox
 matchbox --build-module bx-image --target aarch64-apple-darwin --output bx-image-1.2.0-aarch64-apple-darwin.bxb
 ```
 
-See [Shipping a Module](shipping-modules.md) (*added in 0.14.0*).
+See [Shipping a Module](shipping-modules.md) (*added in 1.0.0*).
 
 ## Example
 

@@ -6,7 +6,7 @@ icon: phosphor-duotone:upload-simple
 
 A published module is a zip of the module folder. For a pure BoxLang module, that is the source. For a module with a native plugin, the zip also holds one prebuilt library per target, and `box.json` lists them.
 
-A module can also ship as a compiled `.bxb` bundle, a single sourceless file that an app loads after it was built. The ForgeBox zip stays the source package so the same module installs on the JVM; the bundle is an extra, MatchBox-only download. See [Shipping a Module](shipping-modules.md) (*added in 0.14.0*).
+A module can also ship as a compiled `.bxb` bundle, a single sourceless file that an app loads after it was built. The ForgeBox zip stays the source package so the same module installs on the JVM; the bundle is an extra, MatchBox-only download. See [Shipping a Module](shipping-modules.md) (*added in 1.0.0*).
 
 ## Pure BoxLang modules
 

@@ -6,8 +6,8 @@ icon: phosphor-duotone:package
 
 A module can ship as a folder of source, or as one compiled file: a `.bxb` **module bundle**. A bundle holds compiled code only, so an app that is already built can load it from disk, and the small native runner needs no compiler to do it. Use a bundle when you want users to install plugins into a finished app, or when you do not want to ship source.
 
-!!! info "Added in 0.14.0"
-    Module bundles, `--build-module`, `--modules-home` and module resources are new in MatchBox 0.14.0. See the [0.14.0 release page](../reference/release-history/v0-14-0.md).
+!!! info "Added in 1.0.0"
+    Module bundles, `--build-module`, `--modules-home` and module resources are new in MatchBox 1.0.0. See the [1.0.0 release page](../reference/release-history/v1-0-0.md).
 
 ## The three forms of a module
 
@@ -49,7 +49,7 @@ matchbox --build-module ./greeter --output greeter.bxb
 
 ### Compatibility
 
-A bundle loads only in the MatchBox version that built it, because compiled code changes between releases. A different version fails with `built with MatchBox 0.14.0, but this is MatchBox 0.15.0; rebuild the module with this version`. Rebuild and republish the bundle for each MatchBox release you support.
+A bundle loads only in the MatchBox version that built it, because compiled code changes between releases. A different version fails with `built with MatchBox 1.0.0, but this is MatchBox 1.1.0; rebuild the module with this version`. Rebuild and republish the bundle for each MatchBox release you support.
 
 ## Where an app finds installed modules
 
