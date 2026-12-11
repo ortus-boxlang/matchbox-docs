@@ -174,7 +174,7 @@ With `cluster.enabled`, MatchBox checks the coordination cache when it starts, b
 ## What is different from BoxLang
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
-- **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
+- **Interruption only where a run waits.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then interrupts them: a run that is in a `sleep` wakes up and raises `sleep interrupted`, so its `catch` and `finally` run and it is recorded as failed. `shutdown( true )` interrupts at once. The scheduler then waits `shutdownInterruptGraceSeconds` and warns as BoxLang does. A body that never waits is not stopped, and neither is a wait on a future, a run you started with `task.run()`, or a `sleep` inside a template a persisted task runs with `include`.
 - **Server requests.** On the web server the scheduler runs in a VM of its own, so its tasks see the cache, datasources and files, not an application's variables. A `bx:schedule` call made while serving a request registers its task in that request's VM. The report does not list loaded schedulers.
 - **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
 - **Clustering** does not report the runs of nodes that vanished.
