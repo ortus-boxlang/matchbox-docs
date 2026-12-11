@@ -166,6 +166,11 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 - `startup()` refuses a task marked clustered on a node that is not clustered, and a clustered task that runs more often than every 4 seconds, with BoxLang's messages.
 - If the cache fails after the scheduler started, MatchBox skips that occurrence and prints the error on stderr.
 
+
+### Starting a cluster node
+
+With `cluster.enabled`, MatchBox checks the coordination cache when it starts, before your program runs: the cache has to exist and give back what is written to it. It has to be declared under `caches` in `boxlang.json`; a program that creates it later is too late, and MatchBox stops with `The cluster coordination cache [name] does not exist...`. From then on the machine is a node of the cluster until the program ends: its record is published every `heartbeatSeconds`, whether or not a clustered task runs, and withdrawn when the program ends.
+
 ## What is different from BoxLang
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
