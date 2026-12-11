@@ -23,6 +23,7 @@ matchbox [options] [file or directory] [script arguments]
 | `matchbox --target native app.bxs` | Build a standalone executable. |
 | `matchbox --target js app.bxs` | Build a browser JavaScript/WebAssembly module. |
 | `matchbox --serve --webroot www` | Serve templates and static files. |
+| `matchbox schedule Jobs.bx` | Run a scheduler class until Ctrl+C. See [Scheduled Tasks](language/scheduling.md). |
 | `matchbox --version` | Show the version and build information. |
 
 ## Options
