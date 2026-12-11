@@ -6,7 +6,7 @@ icon: phosphor-duotone:question
 order: 9
 ---
 
-Type checks, conversions and boolean formatting. 38 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Type checks, conversions and boolean formatting. 36 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -38,13 +38,11 @@ Type checks, conversions and boolean formatting. 38 entries. This page is genera
 | `isString` | `isString( ... )` | always |  |
 | `isStruct` | `isStruct( ... )` | always | Returns true for a struct. |
 | `isValid` | `isValid( ... )` | always | Validates a value against a type such as "email" or "integer". |
-| `javaCast` | `javaCast( ... )` | always | See [casting](../language/type-casting.md). |
 | `nullValue` | `nullValue( ... )` | always |  |
 | `parseNumber` | `parseNumber( ... )` | always | Parses a numeric string. |
-| `rustCast` | `rustCast( ... )` | always | See [casting](../language/type-casting.md). |
 | `toModifiable` | `toModifiable( ... )`, `array.toModifiable( ... )`, `struct.toModifiable( ... )` | always |  |
 | `toNumeric` | `toNumeric( ... )` | always | Converts a value to a number. |
 | `toString` | `toString( ... )`, `string.toString( ... )`, `struct.toString( ... )` | always | Converts a value to a string. |
 | `toUnmodifiable` | `toUnmodifiable( ... )`, `array.toUnmodifiable( ... )`, `struct.toUnmodifiable( ... )` | always |  |
 | `trueFalseFormat` | `trueFalseFormat( ... )` | always |  |
-| `yesNoFormat` | `yesNoFormat( ... )` | always | Returns "Yes" or "No". |
+| `yesNoFormat` | `yesNoFormat( ... )`, `string.yesNoFormat( ... )` | always | Returns "Yes" or "No". |

@@ -177,7 +177,7 @@ function describeGate(cfgs) {
 
 // ------------------------------------------------------- global registrations
 /**
- * Find every `<map>.insert("name".to_string(), handler as BxNativeFunction)`
+ * Find every `<map>.insert("name".to_string(), <handler>)` (see insertRe for the handler forms)
  * inside the body of the given registration function, with the cfg gates that
  * enclose it.
  */
@@ -191,7 +191,10 @@ function scanRegistrations(rel, fnName) {
   const stack = [];
   let pending = null;
   let depth = 0;
-  const insertRe = /^(?:bifs|map)\s*\.insert\(\s*"([^"]+)"\s*\.to_string\(\)\s*,\s*([\w:]+)\s+as\s+BxNativeFunction\s*,?\s*\)/;
+  // The handler is written `f as BxNativeFunction`, `NativeBif::positional(f)` or
+  // `NativeBif { func: f, params: ... }`. Only the key and the handler name are consumed, so a
+  // struct literal's braces still go through the depth count below.
+  const insertRe = /^(?:bifs|map)\s*\.insert\(\s*"([^"]+)"\s*\.to_string\(\)\s*,\s*(?:([\w:]+)\s+as\s+BxNativeFunction\s*,?\s*\)|NativeBif::positional\(\s*([\w:]+)\s*\)|(?=NativeBif\s*\{\s*func\s*:\s*([\w:]+)))/;
   for (let i = body[0] + 1; i < body[1]; ) {
     const c = s[i];
     if (c === '#' && s[i + 1] === '[') {
@@ -215,7 +218,7 @@ function scanRegistrations(rel, fnName) {
         const cfgs = stack.map((x) => x.cfg);
         if (pending !== null) cfgs.push(pending);
         pending = null;
-        found.push({ key: m[1], handler: m[2], file: rel, line: lineOf(i), cfgs });
+        found.push({ key: m[1], handler: m[2] ?? m[3] ?? m[4], file: rel, line: lineOf(i), cfgs });
         i += m[0].length; continue;
       }
     }
@@ -238,6 +241,9 @@ const VM_REGISTRARS = [
   ['crates/matchbox-vm/src/bifs/xml.rs', 'register_xml_bifs'],
   ['crates/matchbox-vm/src/bifs/cache.rs', 'register_cache_bifs'],
   ['crates/matchbox-vm/src/bifs/net.rs', 'register_net_bifs'],
+  ['crates/matchbox-vm/src/bifs/array_callbacks.rs', 'register_array_callback_bifs'],
+  ['crates/matchbox-vm/src/bifs/cast.rs', 'register_cast_bifs'],
+  ['crates/matchbox-vm/src/bifs/scheduler.rs', 'register_scheduler_bifs'],
 ];
 
 // ------------------------------------------------------------------ prelude
@@ -265,6 +271,7 @@ const MEMBER_BLOCKS = [
   { re: /GcObject::Future/, type: 'future' },
   { re: /GcObject::DateTime/, type: 'datetime' },
   { re: /GcObject::JsValue/, type: 'js' },
+  { re: /query_columns\(\)/, type: 'query' },
 ];
 
 function scanMemberTable() {
@@ -293,11 +300,12 @@ function scanMemberTable() {
     }
     if (!type) throw new Error(`member block without a receiver type at ${rel}:${lineOf(m.index)}`);
     const block = s.slice(open + 1, close);
-    const armRe = /((?:"\w+"\s*(?:\|\s*)?)+)=>\s*(?:\{\s*)?Some\(\s*"(\w+)"\s*\.to_string\(\)\s*\)/g;
+    // An arm is `"a" | "b" => Some("bif".to_string())` or, in a block that wraps the result itself, `"a" => "bif"`.
+    const armRe = /((?:"\w+"\s*(?:\|\s*)?)+)=>\s*(?:\{\s*)?(?:Some\(\s*"(\w+)"\s*\.to_string\(\)\s*\)|"(\w+)")/g;
     for (const a of block.matchAll(armRe)) {
       const names = [...a[1].matchAll(/"(\w+)"/g)].map((x) => x[1]);
       const line = lineOf(open + 1 + a.index);
-      for (const nm of names) out.push({ type, member: nm, target: a[2], file: rel, line });
+      for (const nm of names) out.push({ type, member: nm, target: a[2] ?? a[3], file: rel, line });
     }
     prevEnd = close;
     matchRe.lastIndex = close;
@@ -352,13 +360,28 @@ function scanNativeObjects(files) {
     const raw = read(rel);
     const s = stripComments(raw);
     const lineOf = lineIndex(raw);
-    const implRe = /impl\s+BxNativeObject\s+for\s+(\w+)\s*\{/g;
+    // `impl BxNativeObject for X` or a generic `impl<V: ..> BxNativeObject for X<V>`.
+    const implRe = /impl(?:<[^>{]*>)?\s+BxNativeObject\s+for\s+(\w+)(?:<[^>{]*>)?\s*\{/g;
     for (const m of s.matchAll(implRe)) {
       const open = m.index + m[0].length - 1;
       const close = matchBrace(s, open);
-      const body = fnBody(s.slice(0, close), 'call_method', open);
+      let body = fnBody(s.slice(0, close), 'call_method', open);
       if (!body) continue;
-      const mm = /match\s+[^{;]*?\.as_str\(\)\s*\{/.exec(s.slice(body[0], body[1]));
+      let mm = /match\s+[^{;]*?\.as_str\(\)\s*\{/.exec(s.slice(body[0], body[1]));
+      // A `call_method` that wraps `self.<helper>( .. )` has its `match` in that helper, in the
+      // object's own `impl X` (or `impl<V> X<V>`) block in the same file.
+      const helper = !mm && /\bself\.(\w+)\s*\(/.exec(s.slice(body[0], body[1]));
+      if (helper) {
+        const own = new RegExp(`impl(?:<[^>{]*>)?\\s+${m[1]}(?:<[^>{]*>)?\\s*\\{`, 'g');
+        for (const im of s.matchAll(own)) {
+          const iOpen = im.index + im[0].length - 1;
+          const found = fnBody(s.slice(0, matchBrace(s, iOpen)), helper[1], iOpen);
+          if (!found) continue;
+          body = found;
+          mm = /match\s+[^{;]*?\.as_str\(\)\s*\{/.exec(s.slice(body[0], body[1]));
+          break;
+        }
+      }
       if (!mm) continue;
       const mOpen = body[0] + mm.index + mm[0].length - 1;
       const mClose = matchBrace(s, mOpen);
@@ -615,7 +638,8 @@ function camelFromHandler(handler, lower) {
 
 // ================================================================ the model
 // Words that do not occur in any function name but appear in native object method names.
-const SEED_WORDS = ['get', 'set', 'is', 'to', 'aws', 'id', 'url', 'http', 'ws', 'json', 'text', 'bytes', 'message', 'broadcast', 'ttl', 'seconds', 'header', 'cookie', 'session', 'value', 'route', 'params', 'view', 'render', 'html', 'ajax', 'except', 'only', 'collection', 'private', 'content', 'method', 'identity', 'client', 'context', 'logger', 'log', 'group', 'webhook', 'signature', 'timestamp', 'tolerance', 'replay', 'prefix', 'secret', 'path', 'name', 'state', 'running', 'stopped', 'poll', 'restart', 'shutdown', 'start', 'stop', 'kind', 'relative', 'root', 'watch', 'static', 'files', 'build', 'listen', 'enable', 'websockets', 'use', 'submit', 'operations', 'statistics', 'remaining', 'time', 'millis', 'memory', 'limit', 'mb', 'invoked', 'function', 'version', 'arn', 'stream', 'current', 'row', 'rows', 'column', 'columns', 'meta', 'names', 'cell', 'struct', 'structs', 'array', 'delete', 'insert', 'swap', 'slice', 'sort', 'reverse', 'prepend', 'append', 'clear', 'exists', 'key', 'result', 'count', 'len', 'length', 'size', 'list', 'data', 'contains', 'starts', 'ends', 'with', 'param', 'widget', 'find', 'left', 'right', 'mid', 'trim', 'replace', 'read', 'write', 'line', 'close', 'string', 'run', 'cors'];
+const SEED_WORDS = ['get', 'set', 'is', 'to', 'aws', 'id', 'url', 'http', 'ws', 'json', 'text', 'bytes', 'message', 'broadcast', 'ttl', 'seconds', 'header', 'cookie', 'session', 'value', 'route', 'params', 'view', 'render', 'html', 'ajax', 'except', 'only', 'collection', 'private', 'content', 'method', 'identity', 'client', 'context', 'logger', 'log', 'group', 'webhook', 'signature', 'timestamp', 'tolerance', 'replay', 'prefix', 'secret', 'path', 'name', 'state', 'running', 'stopped', 'poll', 'restart', 'shutdown', 'start', 'stop', 'kind', 'relative', 'root', 'watch', 'static', 'files', 'build', 'listen', 'enable', 'websockets', 'use', 'submit', 'operations', 'statistics', 'remaining', 'time', 'millis', 'memory', 'limit', 'mb', 'invoked', 'function', 'version', 'arn', 'stream', 'current', 'row', 'rows', 'column', 'columns', 'meta', 'names', 'cell', 'struct', 'structs', 'array', 'delete', 'insert', 'swap', 'slice', 'sort', 'reverse', 'prepend', 'append', 'clear', 'exists', 'key', 'result', 'count', 'len', 'length', 'size', 'list', 'data', 'contains', 'starts', 'ends', 'with', 'param', 'widget', 'find', 'left', 'right', 'mid', 'trim', 'replace', 'read', 'write', 'line', 'close', 'string', 'run', 'cors',
+  'quiet', 'all', 'cache', 'caches', 'cached', 'if', 'absent', 'eviction', 'expired', 'garbage', 'collections', 'object', 'metadata', 'config', 'headers', 'memento', 'or', 'else', 'fail', 'failed', 'supply', 'present', 'successful', 'was', 'has', 'provider', 'providers', 'registered', 'register', 'remove', 'remote', 'addr', 'store', 'map', 'report', 'reporting', 'enabled', 'eternal', 'last', 'accessed', 'reap', 'date', 'lookup', 'raw', 'secure', 'equals', 'send', 'ref'];
 const ESP32_REGISTRARS = [
   ['crates/matchbox-esp32-runner/src/hid.rs', 'register_bifs'],
   ['crates/matchbox-esp32-runner/src/wifi.rs', 'register_bifs'],
@@ -623,7 +647,7 @@ const ESP32_REGISTRARS = [
 ];
 
 const NATIVE_OBJECT_FILES = [
-  'crates/matchbox-vm/src/bifs/mod.rs', 'crates/matchbox-vm/src/bifs/fs.rs', 'crates/matchbox-vm/src/bifs/watcher.rs',
+  'crates/matchbox-vm/src/bifs/mod.rs', 'crates/matchbox-vm/src/bifs/fs.rs', 'crates/matchbox-vm/src/bifs/file_handle.rs', 'crates/matchbox-vm/src/bifs/watcher.rs',
   'crates/matchbox-vm/src/bifs/cache.rs', 'crates/matchbox-vm/src/bifs/async_runtime.rs', 'crates/matchbox-vm/src/bifs/net.rs',
   'crates/matchbox-vm/src/datasource/mod.rs', 'crates/matchbox-server/src/app_server.rs', 'crates/matchbox-server/src/websocket.rs',
   'crates/matchbox-lambda-runner/src/lib.rs', 'crates/matchbox-tui/src/widget.rs', 'crates/matchbox-tui/src/lib.rs',
@@ -638,7 +662,12 @@ const OBJECTS = {
   WatcherNameObject: { label: 'WatcherName', gate: 'always' },
   WatcherEventObject: { label: 'WatcherEvent', gate: 'always' },
   CacheObject: { label: 'Cache', gate: 'always' },
-  CacheNameObject: { label: 'CacheName', gate: 'always' },
+  ServiceObject: { label: 'CacheService', gate: 'always' },
+  StatsObject: { label: 'CacheStats', gate: 'always' },
+  EntryObject: { label: 'CacheEntry', gate: 'always' },
+  AttemptObject: { label: 'Attempt', gate: 'always' },
+  FilterObject: { label: 'CacheFilter', gate: 'always' },
+  KeyObject: { label: 'Key', gate: 'always' },
   ExecutorObject: { label: 'Executor', gate: 'always' },
   SoapClient: { label: 'Soap', gate: 'always' },
   BxQuery: { label: 'Query', gate: 'bif-datasource' },
@@ -709,6 +738,8 @@ function buildModel(boxlang) {
     return globals.get(lower);
   };
   for (const r of vmRegs) {
+    // `_name` and `__bxName` are helpers the compiler emits calls to, as in the prelude.
+    if (r.key.startsWith('_')) continue;
     const d = describeGate(r.cfgs);
     entry(r.key.toLowerCase()).defs.push({ kind: 'native', file: r.file, line: r.line, gate: gateText(d), features: d.features, notWasm: d.notWasm, flags: d.cfgFlags, crate: 'matchbox_vm' });
   }
@@ -836,7 +867,7 @@ function buildModel(boxlang) {
   for (const o of objRaw.sort((a, b) => (a.object + '.' + a.method < b.object + '.' + b.method ? -1 : 1))) {
     const info = OBJECTS[o.object];
     if (!info) {
-      if (['JavaClassPlaceholder', 'VariablesScopeProxy', 'JniObject', 'MathRng', 'StaticFilesMiddlewareObject', 'NotFoundHandlerObject'].includes(o.object)) continue;
+      if (['JavaClassPlaceholder', 'VariablesScopeProxy', 'JniObject', 'MathRng', 'StaticFilesMiddlewareObject', 'NotFoundHandlerObject', 'BxQueryColumn'].includes(o.object)) continue;
       throw new Error(`native object ${o.object} (${o.file}:${o.line}) is not described in OBJECTS`);
     }
     const key = `${info.label}.${o.method}`;

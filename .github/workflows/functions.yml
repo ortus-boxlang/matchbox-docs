@@ -1,0 +1,44 @@
+name: Function Reference
+
+# The function reference (docs/data/functions.json and docs/versions/1.x/reference/functions/)
+# is generated from the MatchBox source. This fails when it no longer matches MatchBox `develop`,
+# the line the 1.x docs describe. Fix: node tools/gen-bif-reference.mjs ../matchbox
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    # Daily, so a BIF change in MatchBox shows up even when the docs do not change.
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: functions-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Function reference is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout docs
+        uses: actions/checkout@v7
+
+      - name: Checkout MatchBox develop
+        uses: actions/checkout@v7
+        with:
+          repository: ortus-boxlang/matchbox
+          ref: develop
+          path: matchbox
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check the function reference
+        run: node tools/gen-bif-reference.mjs matchbox --check

@@ -6,7 +6,7 @@ icon: phosphor-duotone:lightning
 order: 14
 ---
 
-Futures, executors, threads and locking. 28 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Futures, executors, threads and locking. 29 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -21,6 +21,7 @@ Futures, executors, threads and locking. 28 entries. This page is generated from
 | `futureGetAsAttempt` | `futureGetAsAttempt( ... )`, `future.getAsAttempt( ... )` | always |  |
 | `futureGetOrDefault` | `futureGetOrDefault( ... )`, `future.getOrDefault( ... )` | always |  |
 | `futureIsCompletedExceptionally` | `futureIsCompletedExceptionally( ... )`, `future.isCompletedExceptionally( ... )` | always |  |
+| `futureIsDone` | `futureIsDone( ... )`, `future.isDone( ... )` | always |  |
 | `futureJoinOrDefault` | `futureJoinOrDefault( ... )`, `future.joinOrDefault( ... )` | always |  |
 | `futureNew` | `futureNew( ... )` | always | Creates a future from a function. |
 | `futureOnError` | `futureOnError( ... )`, `future.onError( ... )` | always |  |
