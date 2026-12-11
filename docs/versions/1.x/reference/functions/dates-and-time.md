@@ -48,7 +48,7 @@ Date and time creation, parts, arithmetic, formatting and time zones. 47 entries
 | `nanosecond` | `nanosecond( ... )`, `datetime.nanosecond( ... )` | always |  |
 | `now` | `now( ... )` | always | Returns the current date and time. |
 | `offset` | `offset( ... )`, `datetime.offset( ... )` | always |  |
-| `parseDateTime` | `parseDateTime( ... )`, `string.toDateTime( ... )` | always |  |
+| `parseDateTime` | `parseDateTime( ... )`, `string.parseDateTime( ... )`, `string.toDateTime( ... )` | always |  |
 | `quarter` | `quarter( ... )`, `datetime.quarter( ... )`, `string.quarter( ... )` | always | Returns the quarter (1 to 4). |
 | `second` | `second( ... )`, `datetime.second( ... )`, `string.second( ... )` | always | Returns the second of a date-time. |
 | `setTimezone` | `setTimezone( ... )` | always |  |

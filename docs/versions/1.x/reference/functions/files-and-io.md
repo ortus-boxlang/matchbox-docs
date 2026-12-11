@@ -14,11 +14,11 @@ File, directory and path functions, plus ZIP and archive functions. 46 entries. 
 | `contractPath` | `contractPath( ... )` | `bif-io` |  |
 | `createTempDirectory` | `createTempDirectory( ... )` | `bif-io` |  |
 | `createTempFile` | `createTempFile( ... )` | `bif-io` |  |
-| `directoryCopy` | `directoryCopy( ... )` | `bif-io` | Takes `followLinks`. Symbolic links are copied as links by default. |
+| `directoryCopy` | `directoryCopy( ... )` | `bif-io` |  |
 | `directoryCreate` | `directoryCreate( ... )` | `bif-io` |  |
-| `directoryDelete` | `directoryDelete( ... )` | `bif-io` | Takes `followLinks`. Symbolic links are removed as links by default. |
+| `directoryDelete` | `directoryDelete( ... )` | `bif-io` |  |
 | `directoryExists` | `directoryExists( ... )` | `bif-io` | Returns true when the directory exists. |
-| `directoryList` | `directoryList( ... )` | `bif-io` | Takes `followLinks`. The query has `isLink` and `linkTarget` columns. |
+| `directoryList` | `directoryList( ... )` | `bif-io` |  |
 | `directoryMove` | `directoryMove( ... )` | `bif-io` |  |
 | `directoryRename` | `directoryRename( ... )` | `bif-io` |  |
 | `expandPath` | `expandPath( ... )` | `bif-io` |  |
@@ -26,31 +26,31 @@ File, directory and path functions, plus ZIP and archive functions. 46 entries. 
 | `fileAppend` | `fileAppend( ... )` | `bif-io` |  |
 | `fileClose` | `fileClose( ... )` | `bif-io` |  |
 | `fileCopy` | `fileCopy( ... )` | `bif-io` |  |
-| `fileCreateSymlink` | `fileCreateSymlink( ... )` | `bif-io` | Takes `overwrite`, creates missing parent folders and returns the link path. |
+| `fileCreateSymlink` | `fileCreateSymlink( ... )` | `bif-io` |  |
 | `fileDelete` | `fileDelete( ... )` | `bif-io` |  |
 | `fileExists` | `fileExists( ... )` | `bif-io` | Returns true when the file exists. |
 | `fileGetMimeType` | `fileGetMimeType( ... )` | `bif-io` |  |
-| `fileInfo` | `fileInfo( ... )` | `bif-io` | Includes `isLink` and `linkTarget`. |
+| `fileInfo` | `fileInfo( ... )` | `bif-io` |  |
 | `fileIsEOF` | `fileIsEOF( ... )` | `bif-io` | Always fails in this version with the error "fileIsEOF() is not yet implemented: file handle infrastructure required". |
-| `fileIsSymlink` | `fileIsSymlink( ... )` | `bif-io` | Returns true when the path is a symbolic link, including a dangling link. |
 | `fileMove` | `fileMove( ... )` | `bif-io` |  |
 | `fileOpen` | `fileOpen( ... )` | `bif-io` |  |
 | `filePublishExclusive` | `filePublishExclusive( ... )` | `bif-io` |  |
 | `fileRead` | `fileRead( ... )` | `bif-io` |  |
+| `fileReadBinary` | `fileReadBinary( ... )` | `bif-io` |  |
 | `fileReadLine` | `fileReadLine( ... )` | `bif-io` |  |
-| `fileReadSymlink` | `fileReadSymlink( ... )` | `bif-io` | Returns the target of a symbolic link. Pass `resolve=true` for an absolute path. |
 | `fileSeek` | `fileSeek( ... )` | `bif-io` | Always fails in this version with the error "fileSeek() is not yet implemented: file handle infrastructure required". |
 | `fileSetAccessMode` | `fileSetAccessMode( ... )` | `bif-io` |  |
 | `fileSetAttribute` | `fileSetAttribute( ... )` | `bif-io` |  |
 | `fileSetExecutable` | `fileSetExecutable( ... )` | `bif-io` |  |
 | `fileSetLastModified` | `fileSetLastModified( ... )` | `bif-io` |  |
+| `fileSkipBytes` | `fileSkipBytes( ... )` | `bif-io` |  |
 | `fileWrite` | `fileWrite( ... )` | `bif-io` |  |
 | `fileWriteExclusive` | `fileWriteExclusive( ... )` | `bif-io` |  |
 | `fileWriteLine` | `fileWriteLine( ... )` | `bif-io` |  |
 | `getCanonicalPath` | `getCanonicalPath( ... )` | `bif-io` |  |
 | `getDirectoryFromPath` | `getDirectoryFromPath( ... )` | `bif-io` |  |
 | `getFileFromPath` | `getFileFromPath( ... )` | always |  |
-| `getFileInfo` | `getFileInfo( ... )` | `bif-io` | Includes `isLink` and `linkTarget`. |
+| `getFileInfo` | `getFileInfo( ... )` | `bif-io` |  |
 | `getTempDirectory` | `getTempDirectory( ... )` | `bif-io` |  |
 | `getTempFile` | `getTempFile( ... )` | `bif-io` |  |
 | `isZipFile` | `isZipFile( ... )` | `bif-zip` |  |

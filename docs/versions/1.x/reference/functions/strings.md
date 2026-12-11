@@ -81,9 +81,9 @@ String, regular expression and StringBuilder functions. 81 entries. This page is
 | `stringMap` | `stringMap( ... )`, `string.map( ... )` | always |  |
 | `stringNone` | `stringNone( ... )` | always |  |
 | `stringReduce` | `stringReduce( ... )`, `string.reduce( ... )` | always |  |
-| `stringReduceRight` | `stringReduceRight( ... )`, `string.reduceRight( ... )` | always |  |
-| `stringSome` | `stringSome( ... )`, `string.some( ... )` | always |  |
-| `stringSort` | `stringSort( ... )`, `string.sort( ... )` | always |  |
+| `stringReduceRight` | `stringReduceRight( ... )`, `string.reduceRight( ... )`, `string.stringReduceRight( ... )` | always |  |
+| `stringSome` | `stringSome( ... )`, `string.some( ... )`, `string.stringSome( ... )` | always |  |
+| `stringSort` | `stringSort( ... )`, `string.sort( ... )`, `string.stringSort( ... )` | always |  |
 | `stringStartsWith` | `stringStartsWith( ... )`, `string.startsWith( ... )` | always |  |
 | `stringStartsWithNoCase` | `stringStartsWithNoCase( ... )`, `string.startsWithNoCase( ... )` | always |  |
 | `stripCR` | `stripCR( ... )`, `string.stripCR( ... )` | always |  |
