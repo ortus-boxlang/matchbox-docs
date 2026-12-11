@@ -63,12 +63,15 @@
 	<url><loc>https://matchbox.boxlang.io/getting-started/building-matchbox/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/caching/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/capabilities/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/language/type-casting/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/capabilities/class-providers/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/classes/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/course/06-classes/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/cli/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/capabilities/components/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/configuration/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/db-info/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/datasources/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/destructuring-spread-ranges/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/building-and-deploying/docker-image/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/dual-modules/index.html</loc></url>
@@ -76,6 +79,7 @@
 	<url><loc>https://matchbox.boxlang.io/course/07-errors-and-control-flow/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/esp32_camera/README/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/esp32/README/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/events/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/examples/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/course/05-functions-and-callbacks/index.html</loc></url>
@@ -86,6 +90,7 @@
 	<url><loc>https://matchbox.boxlang.io/reference/language/java-interop/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/java_interop/README/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/building-and-deploying/javascript-and-wasm/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/building-and-deploying/jit/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/jvm-differences/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/index.html</loc></url>
@@ -101,9 +106,12 @@
 	<url><loc>https://matchbox.boxlang.io/building-and-deploying/native-fusion/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/native/native-objects/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/native/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/language/numbers-and-durations/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/operators/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/packaging-publishing/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/query-and-data/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/query-of-queries/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/querying/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/course/08-async/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/scopes/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/native/sdk-reference/index.html</loc></url>
@@ -111,6 +119,7 @@
 	<url><loc>https://matchbox.boxlang.io/modules/shipping-modules/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/aws_lambda_single_file/README/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/templates-bxm/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/jdbc/transactions/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/troubleshooting/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/using-modules/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/course/03-values-and-strings/index.html</loc></url>

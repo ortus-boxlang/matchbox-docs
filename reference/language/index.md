@@ -18,7 +18,9 @@ Use these pages to explore language features and common patterns. Start with the
 | [Templates (.bxm)](templates-bxm.md) | Markup, expressions and script blocks |
 | [Modules](modules.md) | `--module`, `ModuleConfig.bx`, discovery |
 | [Java interop](java-interop.md) | The JNI bridge and its limits |
-| [Queries and data](query-and-data.md) | `queryNew`, datasources, query of queries, build features |
+| [Queries and data](query-and-data.md) | In-memory queries and query columns; databases live in [JDBC and databases](../jdbc/index.md) |
+| [Casting](type-casting.md) | `javaCast` and `rustCast` |
+| [Numbers and durations](numbers-and-durations.md) | Integer overflow, decimal results, `createTimeSpan` and the JVM to Rust type map |
 
 ## File types
 

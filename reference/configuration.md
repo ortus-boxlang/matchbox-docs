@@ -147,7 +147,7 @@ driver = "sqlite"
 database = "app.db"
 ```
 
-Any datasource key besides the common ones (`instanceName` for SQL Server, for example) is passed to the driver. Database support depends on the runtime build. See [Queries and data](language/query-and-data.md) for programmatic configuration and queries.
+Any datasource key besides the common ones (`instanceName` for SQL Server, for example) is passed to the driver. Database support depends on the runtime build. See [Datasources](jdbc/datasources.md) for programmatic configuration and [Querying](jdbc/querying.md) for queries.
 
 ## ESP32 settings
 
