@@ -54,7 +54,7 @@ Output:
 ```text
 MyError | boom | more | E1
 finally runs
-ExpressionException: Division by zero
+Application: You cannot divide by zero.
 plain text
 outer got inner
 cleanup
@@ -62,7 +62,19 @@ from try
 ```
 
 - The caught value is a struct. It holds only what `throw` was given, plus `stackTrace`. `throw( type = "A" )` gives `e.message` as null, and `structKeyExists( e, "type" )` is `false` for `throw( message = "x" )`.
-- Errors raised by the VM have `e.type` set to `ExpressionException`, for example division by zero or calling an undefined function.
+- Errors raised by the VM and the built-in functions have `e.type` set to `Application`, as in BoxLang, for example division by zero, an array index past the end or a missing variable. A failed cast is a `BoxCastException`, so `catch ( BoxCastException e )` and `catch ( Application e )` work as on the JVM.
+- The messages follow BoxLang's wording:
+
+| Error | Message |
+| --- | --- |
+| `1 / 0`, `1 \ 0`, `1 % 0` | `You cannot divide by zero.` |
+| `[ 1 ][ 2 ]` | `Array index [2] is out of bounds for an array of length [1]` |
+| `[ 1 ][ 0 ]` | `Arrays cannot be accessed by an index of 0.` |
+| An undefined variable `nope` | `The requested key [nope] was not located in any scope or it's undefined` |
+| `x.a` where `x` is null | `Cannot dereference key [a] on a null object` |
+| `listGetAt( "a,b", 5 )` | `Index [5] out of bounds for list with 2 elements.` |
+| `javaCast( "int", "abc" )` | `Can't cast [abc] to a int.` (`BoxCastException`) |
+| `parseDateTime( "garbage" )` | `Can't cast [garbage] to a DateTime.` |
 - `catch ( e )` without the `any` keyword is accepted.
 - An uncaught error prints `Error: ...` with the source line and the CLI exits with status 1.
 
