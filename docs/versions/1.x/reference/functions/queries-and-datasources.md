@@ -6,14 +6,13 @@ icon: phosphor-duotone:database
 order: 8
 ---
 
-Query objects, queryExecute, transactions and datasource registration. 43 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Query objects, queryExecute, transactions and datasource registration. 44 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
 | `datasourceRegister` | `datasourceRegister( ... )` | `bif-datasource` |  |
 | `datasourceUnregister` | `datasourceUnregister( ... )` | `bif-datasource` |  |
 | `isInTransaction` | `isInTransaction( ... )` | `bif-datasource` |  |
-| `isWithinTransaction` | `isWithinTransaction( ... )` | `bif-datasource` |  |
 | `queryAddColumn` | `queryAddColumn( ... )` | `bif-datasource` |  |
 | `queryAddRow` | `queryAddRow( ... )` | `bif-datasource` | Adds a row, optionally from a struct. |
 | `queryAppend` | `queryAppend( ... )` | `bif-datasource` |  |
@@ -50,6 +49,7 @@ Query objects, queryExecute, transactions and datasource registration. 43 entrie
 | `querySome` | `querySome( ... )` | `bif-datasource` |  |
 | `querySort` | `querySort( ... )` | `bif-datasource` |  |
 | `sqlPrettify` | `sqlPrettify( ... )`, `string.sqlPrettify( ... )` | always |  |
-| `transactionBegin` | `transactionBegin( ... )` | `bif-datasource` |  |
 | `transactionCommit` | `transactionCommit( ... )` | `bif-datasource` |  |
-| `transactionRollback` | `transactionRollback( ... )` | `bif-datasource` |  |
+| `transactionReleaseSavepoint` | `transactionReleaseSavepoint( ... )` | `bif-datasource` | See [transactions](../jdbc/transactions.md). |
+| `transactionRollback` | `transactionRollback( ... )` | `bif-datasource` | Rolls back everything, or back to a savepoint. |
+| `transactionSetSavepoint` | `transactionSetSavepoint( ... )` | `bif-datasource` |  |

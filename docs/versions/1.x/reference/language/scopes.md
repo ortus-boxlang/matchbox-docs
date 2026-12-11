@@ -25,6 +25,20 @@ Hello, Ann
 Hi, Bob
 ```
 
+A script declares its functions before it runs, so a call can come before the `function` statement. The same holds for the functions at the top level of an included file. A function declared inside another function is declared where it appears.
+
+```boxlang
+println( greet( "Ann" ) );
+
+function greet( name ) {
+    return "Hello, " & name;
+}
+```
+
+```text
+Hello, Ann
+```
+
 ## Closures
 
 A closure can use values from its enclosing function:
