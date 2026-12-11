@@ -87,12 +87,15 @@ It prints BoxLang's messages, runs until you press Ctrl+C, and shuts the schedul
 ```boxlang
 bx:schedule action="create" task="nightly" url="https://example.com/report" cronTime="0 2 * * *";
 bx:schedule action="create" task="sync" class="models.Sync" method="run" interval="3600";
+bx:schedule action="create" task="ping" url="http://localhost/ping" port="8080" interval="60";
 bx:schedule action="list" result="tasks";
 bx:schedule action="pause" task="sync";
 bx:schedule action="resume" task="sync";
 bx:schedule action="run" task="sync";
 bx:schedule action="delete" task="nightly";
 ```
+
+The tag needs exactly one of `url` (an HTTP GET, on `port` when you give one) or `class`. A record in the tasks file with no `url` runs a template instead (the `file` in `path`, or `path` itself) in place with `include`; a record with none of the three is skipped with a warning. `retryCount` is stored only, as in BoxLang: a failed run is not retried.
 
 | Action | What it does |
 | --- | --- |
@@ -105,7 +108,21 @@ bx:schedule action="delete" task="nightly";
 
 A task needs exactly one of `url` (an HTTP GET) or `class` (an instance whose `method` runs, `run` by default; it can define `before`, `after( result )`, `onSuccess( result )` and `onError( exception )`, and has a `scheduler` variable), and one of `interval` (`once`, `daily`, `weekly`, `monthly`, or seconds of 60 or more), `cronTime` or `isDaily`. The other attributes are `group`, `startDate`, `startTime`, `endDate`, `endTime`, `repeat`, `exclude` (dates to skip), `username` and `password` (basic authentication), `publish`, `path`, `file` and `overwrite` (save the response), `onException` (`refire`, `pause` or `invokeHandler`), `eventHandler`, `onComplete`, `cluster` and `overlap`.
 
-The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. Credentials stay in memory for the life of the process and are never written to the file.
+The tasks file is `scheduler.tasksFile`, or `config/tasks.json` in the MatchBox home. Its tasks are registered, with their paused state, the first time you use their scheduler. The credentials of a task (`username`, `password`, `proxyUser`, `proxyPassword`) are written as `bxsecret:` followed by the encrypted value, and read back decrypted. The key is `security.secretSeed` in `boxlang.json` (`security.secretAlgorithm` is `AES` unless you set it). Without one, MatchBox creates a key in `config/.seed` of the MatchBox home the first time it needs it, readable by its owner only. For the same seed the encrypted values are the ones BoxLang writes, so a tasks file and its seed can be moved between the two. Keep the seed out of version control, and back it up with the tasks file: without it the credentials cannot be read.
+
+## Starting with the runtime
+
+When MatchBox starts, the scheduler service registers the scheduler classes listed in `scheduler.schedulers` (the files may hold a nameless class; its `configure()` runs and may rename the scheduler), registers the tasks of the tasks file, and starts every registered scheduler, before your program runs (after any modules are loaded, so a task can use a module's classes). A missing or empty tasks file and no `schedulers` mean nothing starts, and a task you add later with `bx:schedule`, or a tasks file that appears later (see below), still works. When your program ends, the schedulers that were started at startup are shut down (`scheduler.shutdownGraceSeconds` applies), so `matchbox script.bxs` ends as it does in BoxLang. A task whose class or file cannot be found is skipped with a warning in the `scheduler` log.
+
+This works for `matchbox script.bxs`, `--module` programs, `matchbox schedule`, **native binaries** and the **web server**. A native binary carries the scheduler's code, so a `tasks.json` that is added after the binary was built is picked up, and it reads the same layered `boxlang.json`. The server runs the scheduler in its own VM and thread, starts it with the server, and stops it on Ctrl+C or SIGTERM. WebAssembly has no scheduler.
+
+### The scheduler log
+
+The scheduler service writes what it does to `scheduler.log` in the MatchBox logs folder, with BoxLang's wording: `+ Starting up Scheduler Service...`, `+ Loading persisted schedule tasks from [...]`, `+ Registered scheduler [x]`, `  + Loaded persisted task [t]`, `+ Scheduler [x] started in [n]ms`, `+ Scheduler Service started in [n] ms`, `+ Shutting down scheduler [x]`, `+ Scheduler Service shutdown`, and lines for reloads and the file watcher. A new MatchBox home has a `scheduler` logger at `INFO` in `config/boxlang.json`; a home that was created earlier has none until you add one under `logging.loggers`, so it logs warnings and errors only.
+
+### Reloading when the tasks file changes
+
+With `scheduler.reloadOnChange` set to `true` (it is `false` by default), MatchBox watches the folder of the tasks file. When the file is created or changed by something other than MatchBox itself, and stays quiet for half a second, the schedulers it names are reloaded: each is shut down and its tasks are registered again from the file. Changes that `bx:schedule` makes are ignored for 5 seconds. If the file cannot be read, the tasks in memory stay and an error is written to the `scheduler` log.
 
 ## The report
 
@@ -153,6 +170,8 @@ The settings are read from the layered configuration: the MatchBox home, then `.
 
 - **One thread.** Tasks are fibers, not threads. They take turns whenever a body sleeps or waits.
 - **Runs cannot be interrupted.** `shutdown()` waits `scheduler.shutdownGraceSeconds` for runs in progress, then `shutdownInterruptGraceSeconds`, and warns as BoxLang does. A run that is still going after that is left to finish, and its outcome is not recorded.
+- **Server requests.** On the web server the scheduler runs in a VM of its own, so its tasks see the cache, datasources and files, not an application's variables. A `bx:schedule` call made while serving a request registers its task in that request's VM. The report does not list loaded schedulers.
+- **Proxy.** The proxy settings of a task are kept but not applied (`http()` has no proxy option).
 - **`bx:schedule`:** credentials are not saved, tasks are not started when the process starts, and `port`, `retryCount` retries and template tasks are not available. The report does not list loaded schedulers.
 - **Clustering** does not report the runs of nodes that vanished.
 - **Time zones.** The default zone is the machine's. IANA names need the `timezones` feature, which the browser build includes and ESP32 builds leave out.
