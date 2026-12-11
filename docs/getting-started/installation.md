@@ -54,16 +54,16 @@ The direct MatchBox installer prompts for stable or snapshot and installs a sing
 ### Linux and macOS
 
 ```sh
-curl -sSL https://raw.githubusercontent.com/ortus-boxlang/matchbox/master/install/install.sh | bash
+curl -sSL https://raw.githubusercontent.com/ortus-boxlang/matchbox/main/install/install.sh | bash
 ```
 
 ### Windows PowerShell
 
 ```powershell
-iex (Invoke-RestMethod -Uri https://raw.githubusercontent.com/ortus-boxlang/matchbox/master/install/install.ps1)
+iex (Invoke-RestMethod -Uri https://raw.githubusercontent.com/ortus-boxlang/matchbox/main/install/install.ps1)
 ```
 
-These commands download and execute an installer. Review the [shell installer](https://github.com/ortus-boxlang/matchbox/blob/master/install/install.sh) or [PowerShell installer](https://github.com/ortus-boxlang/matchbox/blob/master/install/install.ps1) before running it if you prefer. Follow its PATH instructions and open a new terminal if needed.
+These commands download and execute an installer. Review the [shell installer](https://github.com/ortus-boxlang/matchbox/blob/main/install/install.sh) or [PowerShell installer](https://github.com/ortus-boxlang/matchbox/blob/main/install/install.ps1) before running it if you prefer. Follow its PATH instructions and open a new terminal if needed.
 
 ## Verify the installation
 
