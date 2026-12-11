@@ -8,6 +8,24 @@ order: 21
 
 Some built-in functions return native objects (a query, a file handle, a watcher, ...). These objects have their own methods, listed here by object. Method names are matched without regard to case. Web server, Lambda and TUI objects are only available in those runtimes or builds; the gate is shown for each object.
 
+## $bx
+
+Gate: always. 7 methods.
+
+`$class`, `getClass`, `getMeta`, `getTarget`, `meta`, `registerChangeListener`, `removeChangeListener`
+
+## $bx.$class
+
+Gate: always. 3 methods.
+
+`getName`, `getSimpleName`, `toString`
+
+## AstNode
+
+Gate: always. 9 methods.
+
+`edge`, `kinds`, `lex`, `name`, `position`, `returnType`, `text`, `toStruct`, `typeName`
+
 ## Attempt
 
 Gate: always. 18 methods.
@@ -43,6 +61,18 @@ Gate: always. 18 methods.
 Gate: always. 12 methods.
 
 `evictionCount`, `expiredCount`, `garbageCollections`, `hitrate`, `hits`, `lastReapDateTime`, `misses`, `objectCount`, `reapCount`, `size`, `started`, `toStruct`
+
+## Duration
+
+Gate: always. 18 methods.
+
+`abs`, `compareTo`, `equals`, `getNano`, `getSeconds`, `isNegative`, `isZero`, `minus`, `multipliedBy`, `negated`, `plus`, `toDays`, `toHours`, `toMillis`, `toMinutes`, `toNanos`, `toSeconds`, `toString`
+
+## ExecutedQuery
+
+Gate: `bif-datasource`. 6 methods.
+
+`getGeneratedKey`, `getQueryMeta`, `getRecordCount`, `getResults`, `getResultsAsArray`, `getResultsAsStruct`
 
 ## Executor
 
@@ -88,6 +118,12 @@ Gate: `server`. 1 method.
 
 `run`
 
+## PendingQuery
+
+Gate: `bif-datasource`. 7 methods.
+
+`getCacheKey`, `getContext`, `getDatasource`, `getOriginalSql`, `getParameterValues`, `getSql`, `getSQLWithParamValues`
+
 ## Query
 
 Gate: `bif-datasource`. 40 methods.
@@ -95,6 +131,12 @@ Gate: `bif-datasource`. 40 methods.
 Created by queryNew. The properties recordCount and columnCount are available.
 
 `addColumn`, `addRow`, `append`, `cell`, `clear`, `columnArray`, `columnCount`, `columnData`, `columnExists`, `columnList`, `columnRef`, `currentRow`, `deleteColumn`, `deleteRow`, `getCell`, `getColumnList`, `getColumnMeta`, `getColumnNames`, `getResult`, `getRow`, `getRowAsStruct`, `insertAt`, `isEmpty`, `keyExists`, `len`, `length`, `prepend`, `recordCount`, `reorder`, `reverse`, `rowSwap`, `setCell`, `setCurrentRow`, `setRow`, `size`, `slice`, `sortColumn`, `toArray`, `toArrayOfStructs`, `toSet`
+
+## QueryDataSource
+
+Gate: `bif-datasource`. 3 methods.
+
+`getOriginalName`, `getUniqueName`, `toString`
 
 ## RequestContext
 
@@ -107,6 +149,18 @@ Gate: `server`. 44 methods.
 Gate: `server`. 9 methods.
 
 `buildWebhook`, `delete`, `get`, `group`, `patch`, `post`, `put`, `use`, `webhook`
+
+## ScheduledTask
+
+Gate: always. 55 methods.
+
+`between`, `cron`, `delay`, `disable`, `enable`, `endOn`, `endOnTime`, `every`, `everyDay`, `everyDayAt`, `everyHour`, `everyHourAt`, `everyMinute`, `everyMonth`, `everyMonthOn`, `everySecond`, `everyWeek`, `everyWeekOn`, `everyYear`, `everyYearOn`, `inDays`, `inHours`, `inMicroseconds`, `inMilliseconds`, `inMinutes`, `inNanoseconds`, `inSeconds`, `onFirstBusinessDayOfTheMonth`, `onFridays`, `onLastBusinessDayOfTheMonth`, `onMondays`, `onOneServer`, `onSaturdays`, `onSundays`, `onThursdays`, `onTuesdays`, `onWednesdays`, `onWeekdays`, `onWeekends`, `setCluster`, `setDayOfTheMonth`, `setDayOfTheWeek`, `setDisabled`, `setFirstBusinessDay`, `setGroup`, `setLastBusinessDay`, `setMethod`, `setNoOverlaps`, `setTimezone`, `setWeekdays`, `setWeekends`, `spacedDelay`, `startOn`, `startOnTime`, `withNoOverlaps`
+
+## Scheduler
+
+Gate: always. 22 methods.
+
+`clearTasks`, `configure`, `getRegisteredTasks`, `getSchedulerName`, `getTaskRecord`, `getTaskStats`, `getTimezone`, `hasStarted`, `hasTask`, `isRunning`, `isShuttingDown`, `onShutdown`, `onStartup`, `removeTask`, `restart`, `setSchedulerName`, `setTimezone`, `shutdown`, `startup`, `startupTask`, `task`, `xtask`
 
 ## ServerApp
 
@@ -129,6 +183,24 @@ Gate: always. 18 methods.
 Created by stringBuilderNew. The append method returns the builder, so calls can be chained.
 
 `append`, `clear`, `contains`, `containsNoCase`, `delete`, `endsWith`, `find`, `findNoCase`, `insert`, `left`, `mid`, `prepend`, `replace`, `reverse`, `right`, `startsWith`, `toString`, `trim`
+
+## TimeUnit
+
+Gate: always. 2 methods.
+
+`name`, `toString`
+
+## Transaction
+
+Gate: `bif-datasource`. 9 methods.
+
+`commit`, `getBoxConnection`, `getConnection`, `getDatasource`, `getIsolationLevel`, `getSavepoints`, `releaseSavepoint`, `rollback`, `setSavepoint`
+
+## TransactionConnection
+
+Gate: `bif-datasource`. 7 methods.
+
+`commit`, `getAutoCommit`, `getCatalog`, `getTransactionIsolation`, `isClosed`, `isReadOnly`, `rollback`
 
 ## tui.App
 
@@ -231,3 +303,15 @@ Gate: `server`. 8 methods.
 Gate: `server`. 13 methods.
 
 `broadcastBytes`, `broadcastJson`, `broadcastMessage`, `broadcastText`, `close`, `getHttpHeader`, `getId`, `getPath`, `getUrl`, `sendBytes`, `sendJson`, `sendMessage`, `sendText`
+
+## Worker
+
+Gate: `server`. 2 methods. Not built for wasm32 targets.
+
+`status`, `submit`
+
+## Zone
+
+Gate: always. 2 methods.
+
+`getId`, `toString`
