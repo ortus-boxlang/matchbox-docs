@@ -1,7 +1,7 @@
 {
   "generator": "tools/gen-bif-reference.mjs",
   "matchbox": {
-    "version": "0.14.0"
+    "version": "1.0.0"
   },
   "counts": {
     "publicGlobals": 631,
@@ -804,7 +804,7 @@
     {"name":"createGUID","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:473","description":"Creates a random identifier in the form 8-4-4-4-12 hex digits."},
     {"name":"createObject","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:354","notes":["`createObject( \"java\", class )` needs the `bif-jni` feature; `\"rust\"` constructs a registered native class."]},
     {"name":"createUUID","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:472","description":"Creates a random identifier in the form 8-4-4-4-12 hex digits."},
-    {"name":"echo","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic+native","source":"crates/matchbox-compiler/src/compiler/mod.rs:2662"},
+    {"name":"echo","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic+native","source":"crates/matchbox-compiler/src/compiler/mod.rs:2665"},
     {"name":"encodeForHTML","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:252"},
     {"name":"exit","kind":"global","category":"system-and-cli","gate":"bif-cli","playground":false,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:491"},
     {"name":"getBaseTagData","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:239"},
@@ -823,8 +823,8 @@
     {"name":"htmlEditFormat","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:253"},
     {"name":"invoke","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:250"},
     {"name":"javaCast","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/cast.rs:259"},
-    {"name":"print","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic","source":"crates/matchbox-compiler/src/compiler/mod.rs:2671"},
-    {"name":"println","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic","source":"crates/matchbox-compiler/src/compiler/mod.rs:2662"},
+    {"name":"print","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic","source":"crates/matchbox-compiler/src/compiler/mod.rs:2674"},
+    {"name":"println","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"intrinsic","source":"crates/matchbox-compiler/src/compiler/mod.rs:2665"},
     {"name":"resourceExists","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:304"},
     {"name":"resourceList","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:305"},
     {"name":"resourceRead","kind":"global","category":"system-and-cli","gate":"always","playground":true,"definedIn":"native","source":"crates/matchbox-vm/src/bifs/mod.rs:302"},
