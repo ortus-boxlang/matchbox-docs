@@ -11,6 +11,7 @@ This repository is the official MatchBox documentation site. It is built with bx
 
 ## Content guidance
 
+- Write current (1.x) pages and navigation in `docs/versions/1.x/`, which builds at the site root (`versions.default` in `bxsites.yaml`). `docs/versions/0.x/` is the frozen 0.x documentation: leave it as is. `docs/assets/` and `docs/data/` are shared.
 - Keep navigation and page sources in the bxSites `docs/` tree. Use bxSites Markdown extensions and content blocks where they improve scanning or learning.
 - MatchBox is a pillar of the BoxLang software productivity platform. Keep Agentic Development and BoxLang AI distinct and easy to find.
 - Write concise, approachable introductions to normal usage, not version-bound functionality contracts. Keep release history and old bug workarounds out of the general guides.

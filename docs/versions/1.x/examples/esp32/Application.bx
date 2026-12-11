@@ -1,0 +1,9 @@
+class {
+    // Runs once at boot, before the runner opens its own Wi-Fi connection.
+    function onApplicationStart() {
+        println( "[app] starting" );
+
+        // Optional: connect from BoxLang instead of build-time settings.
+        // esp32WifiStation( "my-network", "my-password", "my-device" );
+    }
+}
