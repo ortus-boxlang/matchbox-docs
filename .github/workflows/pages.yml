@@ -37,10 +37,18 @@ jobs:
             echo "::error::bxSites build produced no site output"
             exit 1
           fi
-          page_count="$(find docs -type f -name '*.md' | wc -l | tr -d '[:space:]')"
+          # 1.x builds at the site root and owns site/assets/og. A versioned tree's
+          # assets/og also holds a copy of the root's cards, so it needs at least one per page.
+          page_count="$(find docs/versions/1.x -type f -name '*.md' | wc -l | tr -d '[:space:]')"
           og_count="$(find site/assets/og -type f -name '*.png' | wc -l | tr -d '[:space:]')"
           if [[ "${page_count}" -ne "${og_count}" ]]; then
-            echo "::error::Expected ${page_count} OG images for Markdown pages; found ${og_count}"
+            echo "::error::Expected ${page_count} OG images for 1.x Markdown pages; found ${og_count}"
+            exit 1
+          fi
+          page_count="$(find docs/versions/0.x -type f -name '*.md' | wc -l | tr -d '[:space:]')"
+          og_count="$(find site/versions/0.x/assets/og -type f -name '*.png' | wc -l | tr -d '[:space:]')"
+          if [[ "${og_count}" -lt "${page_count}" ]]; then
+            echo "::error::Expected at least ${page_count} OG images for 0.x Markdown pages; found ${og_count}"
             exit 1
           fi
           touch site/.nojekyll
