@@ -5,6 +5,9 @@ source: docs
 repo:
   url: https://github.com/ortus-boxlang/matchbox-docs
   editUri: https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/
+versions:
+  default: 1.x
+  next: false
 search: true
 mcp: true
 mermaid: true

@@ -3,7 +3,7 @@
 //
 //   node tools/gen-bif-reference.mjs [matchbox-dir] [--check] [--boxlang <dir>]
 //
-// Writes docs/data/functions.json and docs/reference/functions/*.md.
+// Writes docs/data/functions.json and docs/versions/1.x/reference/functions/*.md.
 // With --check nothing is written; the script exits 1 when a committed file
 // differs from what would be generated. No packages are required.
 //
@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..');
 const OUT_DATA = path.join(REPO, 'docs/data/functions.json');
-const OUT_DIR = path.join(REPO, 'docs/reference/functions');
+const OUT_DIR = path.join(REPO, 'docs/versions/1.x/reference/functions');
 
 // ---------------------------------------------------------------- arguments
 const argv = process.argv.slice(2);
@@ -1489,13 +1489,13 @@ function generate() {
   delete extras.esp32; // no verified link target
   for (const c of CATEGORIES) {
     if (c.slug === 'objects') continue;
-    files.set(`docs/reference/functions/${c.slug}.md`, renderCategoryPage(c, pageRows.get(c.slug), pageOrder.get(c.slug), extras[c.slug] ?? ''));
+    files.set(`docs/versions/1.x/reference/functions/${c.slug}.md`, renderCategoryPage(c, pageRows.get(c.slug), pageOrder.get(c.slug), extras[c.slug] ?? ''));
   }
-  files.set('docs/reference/functions/members.md', renderMembersPage(members, order));
-  files.set('docs/reference/functions/objects.md', renderObjectsPage(methods, order + 1));
+  files.set('docs/versions/1.x/reference/functions/members.md', renderMembersPage(members, order));
+  files.set('docs/versions/1.x/reference/functions/objects.md', renderObjectsPage(methods, order + 1));
   pageOrder.set('objects', order + 1);
   const indexText = renderIndex({ counts, pageRows, gateRows, parity, version, playground, pageOrder });
-  files.set('docs/reference/functions/index.md', indexText);
+  files.set('docs/versions/1.x/reference/functions/index.md', indexText);
 
   // ---- JSON
   const clean = (x) => {
@@ -1553,7 +1553,7 @@ if (CHECK) {
   }
   if (fs.existsSync(OUT_DIR)) {
     for (const f of fs.readdirSync(OUT_DIR)) {
-      if (!files.has(`docs/reference/functions/${f}`)) stale.push(`docs/reference/functions/${f} (not generated)`);
+      if (!files.has(`docs/versions/1.x/reference/functions/${f}`)) stale.push(`docs/versions/1.x/reference/functions/${f} (not generated)`);
     }
   }
   if (stale.length) {
@@ -1565,7 +1565,7 @@ if (CHECK) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   fs.mkdirSync(path.dirname(OUT_DATA), { recursive: true });
   for (const f of fs.existsSync(OUT_DIR) ? fs.readdirSync(OUT_DIR) : []) {
-    if (!files.has(`docs/reference/functions/${f}`)) fs.rmSync(path.join(OUT_DIR, f));
+    if (!files.has(`docs/versions/1.x/reference/functions/${f}`)) fs.rmSync(path.join(OUT_DIR, f));
   }
   for (const [rel, text] of files) fs.writeFileSync(path.join(REPO, rel), text);
   console.log(`Wrote ${files.size} files.`);

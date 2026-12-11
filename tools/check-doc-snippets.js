@@ -10,8 +10,8 @@ import { initSync, Repl } from '../docs/assets/playground/runtime/matchbox.js';
 
 initSync({ module: readFileSync(new URL('../docs/assets/playground/runtime/matchbox_bg.wasm', import.meta.url)) });
 
-const docs = new URL('../docs/', import.meta.url).pathname;
-const skip = new Set(['course', 'assets', 'data', '.overrides']);
+const docs = new URL('../docs/versions/1.x/', import.meta.url).pathname;
+const skip = new Set(['course']);
 const pages = [];
 (function walk(dir) {
   for (const name of readdirSync(dir)) {

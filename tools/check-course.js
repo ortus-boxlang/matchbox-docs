@@ -10,7 +10,7 @@ import { initSync, Repl } from '../docs/assets/playground/runtime/matchbox.js';
 
 initSync({ module: readFileSync(new URL('../docs/assets/playground/runtime/matchbox_bg.wasm', import.meta.url)) });
 
-const courseDir = new URL('../docs/course/', import.meta.url);
+const courseDir = new URL('../docs/versions/1.x/course/', import.meta.url);
 const manifest = readFileSync(new URL('../docs/data/courses.yaml', import.meta.url), 'utf8');
 const lessons = [...manifest.matchAll(/^\s+- (course\/[\w.-]+\.md)\s*$/gm)].map(match => match[1]);
 assert.ok(lessons.length >= 8, `expected the course manifest to list its lessons, found ${lessons.length}`);
@@ -26,7 +26,7 @@ const expectedOutputAfter = rest => {
 let snippets = 0;
 let checked = 0;
 for (const lesson of lessons) {
-  const text = readFileSync(new URL(`../docs/${lesson}`, import.meta.url), 'utf8');
+  const text = readFileSync(new URL(`../docs/versions/1.x/${lesson}`, import.meta.url), 'utf8');
   assert.match(text, /^---\ntitle: .+\nsummary: .+\n/m, `${lesson}: needs title and summary frontmatter (the course index shows both)`);
   for (const match of text.matchAll(fence)) {
     const [whole, expectError, title, code] = match;
