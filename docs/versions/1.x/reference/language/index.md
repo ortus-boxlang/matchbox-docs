@@ -21,6 +21,9 @@ Use these pages to explore language features and common patterns. Start with the
 | [Queries and data](query-and-data.md) | In-memory queries and query columns; databases live in [JDBC and databases](../jdbc/index.md) |
 | [Casting](type-casting.md) | `javaCast` and `rustCast` |
 | [Numbers and durations](numbers-and-durations.md) | Integer overflow, decimal results, `createTimeSpan` and the JVM to Rust type map |
+| [Dates](dates.md) | How `isDate` and `parseDateTime` read text |
+| [Structs](structs.md) | Key order and ordered structs |
+| [Functions](functions.md) | Annotations after the parameters and `getMetadata()` |
 
 ## File types
 
