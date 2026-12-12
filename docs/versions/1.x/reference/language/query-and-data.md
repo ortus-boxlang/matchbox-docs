@@ -59,6 +59,19 @@ Bob
 
 Inside a `for` loop over a query a bare name is a column of the current row too (`name` for `people.name`), as are `currentRow`, `recordCount` and `columnList`. A row the query does not have reads as an empty string. To get a whole column as an array, use `queryColumnData( people, "name" )` or `people.columnData( "name" )`, or put the bracket form first in an array function: `arrayLen( people[ "name" ] )`. `people.columnList` and `people.columnArray` give the column names, `people.toArray()` the rows as arrays and `people.toArrayOfStructs()` as structs.
 
+A column the query does not have is an error, as in BoxLang: `people.nickname`, `people[ "nickname" ]` and `people.nickname[ 1 ]` raise `Column 'nickname' does not exist in query`. The safe forms still read it as null: `isNull( people.nickname )`, `people.nickname ?: "none"` and `people?.nickname`.
+
+```boxlang
+people = queryNew( "id,name", "integer,varchar", [ [ 1, "Ann" ], [ 2, "Bob" ], [ 3, "Cy" ] ] );
+try { println( people.nickname ); } catch( any e ){ println( e.message ); }
+println( people.nickname ?: "none" );
+```
+
+```text
+Column 'nickname' does not exist in query
+none
+```
+
 ### Query functions as members
 
 The functional members of a query run the query functions: `people.filter( fn )`, `map`, `reduce`, `each`, `some`, `every`, `none` and `sort( comparator )`, next to `slice`, `reverse`, `addRow`, `deleteRow`, `isEmpty` and the others. `len( people )` and `arrayLen( people )` are the row count.
@@ -78,6 +91,14 @@ A query has the methods of BoxLang's `Query` class next to the member functions 
 | `rowData( n )` | Row `n` as a struct (rows count from 1) |
 | `addEmptyRow()`, `addRows( n )` | The new number of rows |
 | `duplicate()` | A copy. Adding a row to the copy leaves the query as it was |
+| `getColumn( name )` | The column as an array of its values (see below). An unknown name raises `Column 'x' does not exist in query` |
+| `getRowAsStruct( n )`, `getRowAsStructRaw( n )` | Row `n` as a struct, counting from 0 (a row outside the query raises `Row index n is out of bounds for query of size s`) |
+| `swapRow( a, b )` | Swaps two rows, counting from 0, and returns the query |
+| `add( struct )` | Appends a row from the struct (columns it leaves out are empty) and returns `true` |
+| `insertQueryAt( n, query )` | Inserts the rows of `query` at index `n`, counting from 0, and returns the query |
+| `contains( v )`, `containsAll( list )` | Compare whole rows, as Java's `List` does, so a plain value is never found; `containsAll( [] )` is `true` |
+| `getColumns()`, `cloneColumns()` | A struct with one key per column; each reads as the cell of the current row |
+| `getMetaData()` | A struct with `recordCount`, `columnList`, `type` (`Query`), `cached` and `columnMetadata`, a struct per column with its `name`, `type` and `index` |
 | `getBoxTypeName()` | The name `Query` |
 
 ```boxlang
@@ -94,6 +115,22 @@ a,b
 1 2 0
 b
 3 3 2
+```
+
+`getColumn( name )` answers an array of the column's values, so `isArray`, `arrayLen`, `col[ 2 ]`, `arrayMap` and `jsonSerialize` work on it, as they do on BoxLang's `QueryColumn`. Difference from BoxLang: MatchBox hands back a copy taken at the call, so it does not follow rows added later and writing to it does not change the query.
+
+```boxlang
+names = people.getColumn( "name" );
+println( isArray( names ) & " " & arrayLen( names ) & " " & names[ 2 ] );
+println( jsonSerialize( names ) );
+people.swapRow( 0, 2 );
+println( people.add( { id: 4, name: "Di" } ) & " " & people.recordCount );
+```
+
+```text
+true 3 Bob
+["Ann","Bob","Cy"]
+true 4
 ```
 
 ## Databases
