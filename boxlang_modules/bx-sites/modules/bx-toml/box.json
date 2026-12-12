@@ -1,0 +1,67 @@
+{
+  "name" : "BoxLang TOML Support",
+  "version" : "1.1.0+2",
+  "location" : "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-toml/1.1.0/bx-toml-1.1.0.zip",
+  "author" : "Ortus Solutions",
+  "homepage" : "https://github.com/ortus-boxlang/bx-toml",
+  "documentation" : "https://github.com/ortus-boxlang/bx-toml",
+  "repository" : {
+    "type" : "git",
+    "URL" : "https://github.com/ortus-boxlang/bx-toml"
+  },
+  "bugs" : "https://ortussolutions.atlassian.net/browse/BLMODULES",
+  "slug" : "bx-toml",
+  "shortDescription" : "Full TOML 1.0.0 parsing and serialization for BoxLang, with best-effort TOML 1.1 opt-in support",
+  "type" : "boxlang-modules",
+  "keywords" : [ "boxlang", "toml", "parser", "serializer", "config" ],
+  "boxlang" : {
+    "minimumVersion" : "1.14.0",
+    "moduleName" : "bxtoml"
+  },
+  "private" : false,
+  "license" : [ {
+    "type" : "Apache-2.0",
+    "URL" : "https://www.apache.org/licenses/LICENSE-2.0"
+  } ],
+  "devDependencies" : {
+    "commandbox-boxlang" : "*",
+    "commandbox-docbox" : "*",
+    "testbox" : "*"
+  },
+  "ignore" : [ "**/.*", "settings.gradle", "gradlew.bat", "gradlew", "build.gradle", "/src/**", "gradle/**" ],
+  "scripts" : { },
+  "matchbox" : {
+    "artifacts" : {
+      "x86_64-unknown-linux-gnu" : {
+        "path" : "native/x86_64-unknown-linux-gnu/libbx_toml_native.so",
+        "sha256" : "975420376e248984701094227c301eb9fa666b0b1deb35dafb87f6b8be2f646b",
+        "abi" : 1
+      },
+      "aarch64-unknown-linux-gnu" : {
+        "path" : "native/aarch64-unknown-linux-gnu/libbx_toml_native.so",
+        "sha256" : "1f4d822e9170248ed8f461ad548f8a5543a1de6b4fdc78e0c34991df25a272bd",
+        "abi" : 1
+      },
+      "x86_64-apple-darwin" : {
+        "path" : "native/x86_64-apple-darwin/libbx_toml_native.dylib",
+        "sha256" : "01064170631f4d699fadaaa3a7e22fa96ecc19759f69459aec0a604b3b3cbefc",
+        "abi" : 1
+      },
+      "aarch64-apple-darwin" : {
+        "path" : "native/aarch64-apple-darwin/libbx_toml_native.dylib",
+        "sha256" : "b445b68ae0ee79a329aa624874499b1411229b871b06bc758afbb1ee6cd64e29",
+        "abi" : 1
+      },
+      "x86_64-pc-windows-msvc" : {
+        "path" : "native/x86_64-pc-windows-msvc/bx_toml_native.dll",
+        "sha256" : "90c439650c83edf6cc692a2215227dbce785f37a167b85dcc0e3981a42675b83",
+        "abi" : 1
+      },
+      "aarch64-pc-windows-msvc" : {
+        "path" : "native/aarch64-pc-windows-msvc/bx_toml_native.dll",
+        "sha256" : "6ed17afd00ada8e33428f04fcd52b4c1ce9e567602e99bff5c59526f9468171f",
+        "abi" : 1
+      }
+    }
+  }
+}

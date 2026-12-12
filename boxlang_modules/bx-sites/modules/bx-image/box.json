@@ -1,0 +1,42 @@
+{
+  "name" : "BoxLang Fluent Image Library",
+  "version" : "1.18.0+32",
+  "location" : "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-image/1.18.0/bx-image-1.18.0.zip",
+  "author" : "Ortus Solutions",
+  "homepage" : "https://github.com/ortus-boxlang/bx-image",
+  "documentation" : "https://github.com/ortus-boxlang/bx-image",
+  "repository" : {
+    "type" : "git",
+    "URL" : "https://github.com/ortus-boxlang/bx-image"
+  },
+  "bugs" : "https://github.com/ortus-boxlang/bx-image/issues",
+  "slug" : "bx-image",
+  "shortDescription" : "Powerful and fluent image manipulation module for BoxLang with extensive built-in functions",
+  "type" : "boxlang-modules",
+  "keywords" : [ "boxlang", "image", "manipulation", "graphics", "photo", "processing" ],
+  "boxlang" : {
+    "minimumVersion" : "1.6.0",
+    "moduleName" : "image"
+  },
+  "private" : false,
+  "license" : [ {
+    "type" : "Apache-2.0",
+    "URL" : "https://www.apache.org/licenses/LICENSE-2.0"
+  } ],
+  "devDependencies" : {
+    "commandbox-boxlang" : "*",
+    "commandbox-docbox" : "*",
+    "testbox" : "*"
+  },
+  "ignore" : [ "**/.*", "settings.gradle", "gradlew.bat", "gradlew", "build.gradle", "/src/**", "gradle/**" ],
+  "scripts" : { },
+  "matchbox" : {
+    "artifacts" : {
+      "x86_64-unknown-linux-gnu" : {
+        "path" : "native/x86_64-unknown-linux-gnu/libbx_image_native.so",
+        "sha256" : "1629e38cadf6fc5703638b1e11b7ada9976955cb2ae8209c0606ece00b349d9b",
+        "abi" : 1
+      }
+    }
+  }
+}

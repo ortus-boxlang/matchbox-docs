@@ -1,0 +1,72 @@
+/**
+ * `build` CLI verb - thin dispatcher over BuildPipeline. CLI-agnostic: takes
+ * an already-parsed options struct (see ModuleConfig.bx's main()), never
+ * touches raw argv or the current working directory itself.
+ */
+class {
+
+	/**
+	 * Dispatches the `build` verb to BuildPipeline.build().
+	 *
+	 * @options { projectRoot (required, absolute path) }
+	 */
+	struct function run( struct options = {} ) {
+		var projectRoot = trim( arguments.options.projectRoot ?: "" )
+		if ( !len( projectRoot ) ) {
+			throw( type = "BxSites.MissingProjectRoot", message = "`build` requires a project root" )
+		}
+
+		var pipeline = new "models.build.BuildPipeline@bxsites"().setProfiling( true )
+		var result = pipeline.build( projectRoot )
+
+		return {
+			exitCode : 0,
+			message  : formatReport( result )
+		}
+	}
+
+	/**
+	 * Formats the build result and its timing report for console output.
+	 *
+	 * @result The struct returned by BuildPipeline.build()
+	 * @return A human-readable, newline-delimited build summary
+	 */
+	private string function formatReport( required struct result ) {
+		var report = arguments.result.report
+		// "," not "9,999" - see Stats.bx's own formatReport() docblock: a
+		// digit-placeholder mask space-pads to its full width, doubling up
+		// with this file's own hand-aligned literal spacing below.
+		var lines = [
+			"Built #result.pageCount# page(s) to #result.siteDir#",
+			"",
+			"Build report:",
+			"  Duration: #numberFormat( report.durationMs / 1000, '0.000' )#s",
+			"  Pages:    #numberFormat( report.pageCount, ',' )# (versions #report.versionCount#, locales #report.localeCount#)",
+			"  Output:   #numberFormat( report.outputFiles, ',' )# file(s), #formatBytes( report.outputBytes )#",
+			"  Phases:"
+		]
+
+		for ( var timing in report.timings ) {
+			lines.append( "    - #timing.label#: #numberFormat( timing.elapsedMs / 1000, '0.000' )#s" )
+		}
+
+		return lines.toList( char( 10 ) )
+	}
+
+	/**
+	 * Formats a byte count using the largest practical binary unit.
+	 *
+	 * @bytes The number of bytes to format
+	 * @return The value formatted as B, KB, or MB
+	 */
+	private string function formatBytes( required numeric bytes ) {
+		if ( arguments.bytes >= 1024 * 1024 ) {
+			return numberFormat( arguments.bytes / ( 1024 * 1024 ), ",.0" ) & " MB"
+		}
+		if ( arguments.bytes >= 1024 ) {
+			return numberFormat( arguments.bytes / 1024, ",.0" ) & " KB"
+		}
+		return arguments.bytes & " B"
+	}
+
+}

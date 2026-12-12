@@ -1,0 +1,124 @@
+/**
+ * Builds the MCP content index (`site/mcp-index.json`) - the read-only,
+ * full-text page index bxSites Cloud's own MCP server reads to let AI
+ * agents/assistants search and retrieve a published site's content
+ * server-side. BuildPipeline decides whether to call it at all
+ * (bxsites.json's `mcp` flag) and where to write the result - entirely
+ * independent of `search`/`searchProvider` (see docs/guides/mcp.md): a
+ * site can have `search: false`, or any `searchProvider.provider`, and
+ * still get an `mcp-index.json` when `mcp: true`.
+ *
+ * Same per-page entry shape as SearchIndexer.bx's own `search-index.json`
+ * (title/url/headings/tags/body), reusing its shared PageTextExtractor.bx
+ * for the heading/body extraction, plus a `markdown` copy of the page for
+ * AI agents to read. The one difference: `body` here is the
+ * complete plain-text page content, never truncated - this file is fetched
+ * server-side by bxSites Cloud's edge worker, not shipped to every page
+ * visitor's browser, so there's no download-size reason to truncate it,
+ * and a truncated body risks an AI agent giving incomplete or wrong answers.
+ */
+class {
+
+	variables.entryCache = new "models.build.BuildCache@bxsites"()
+
+	/**
+	 * Rendered-HTML -> plain-text extraction (heading/body stripping),
+	 * shared with SearchIndexer.bx - see PageTextExtractor.bx's own docblock.
+	 */
+	variables.textExtractor = new "models.build.PageTextExtractor@bxsites"()
+
+	/**
+	 * Rendered-HTML -> Markdown, for each entry's `markdown` field - see
+	 * HtmlToMarkdownConverter.bx's own docblock.
+	 */
+	variables.markdownConverter = new "models.build.HtmlToMarkdownConverter@bxsites"()
+
+	/**
+	 * Hidden pages are excluded, matching SearchIndexer.bx's own treatment
+	 * of them - a page that isn't linked from the nav shouldn't be exposed
+	 * to the MCP server either.
+	 *
+	 * @pages Array of page structs with an added `contentHtml` key (BuildPipeline sets this before calling) - a blog post's own struct (BlogDiscoverer.bx/BlogBuilder.bx) always carries a `categories` key (even when empty), which is this method's own signal that a given entry is a post rather than a docs page - see buildEntry()'s own docblock
+	 *
+	 * @return Array of { title, url, headings, body, markdown, tags, type, categories, updatedAt } - body is the full, untruncated plain-text page content; markdown is the same content converted from the rendered HTML (consumers must tolerate its absence in an index built by an older bxSites)
+	 */
+	array function build( required array pages ) {
+		return arguments.pages
+			.filter( page => !page.hidden )
+			.map( page => buildEntry( page ) )
+	}
+
+	/**
+	 * Builds one page's own MCP-index entry, reusing a cached entry (keyed
+	 * by the page's own `sourcePath` + last-modified time) the same way
+	 * SearchIndexer.bx's own buildEntry() does - see its docblock.
+	 *
+	 * A blog post (BlogDiscoverer.bx's own struct shape, always carrying a
+	 * `categories` key even when it's empty - a plain docs page's own
+	 * struct, DocsLoader.bx, never has one) gets `type: "post"`, its own
+	 * `categories`, and its own frontmatter `date` as `updatedAt`. A docs
+	 * page gets `type: "page"`, `categories: []` (docs pages don't have
+	 * categories), and `updatedAt` from its own frontmatter `date` when a
+	 * project happens to set one (not an officially documented docs-page
+	 * field, just reachable through DocsLoader.bx's raw `frontmatter`
+	 * passthrough), else the source file's own last-modified time.
+	 *
+	 * @page A page struct with `contentHtml`/`sourcePath` already set
+	 */
+	private struct function buildEntry( required struct page ) {
+		var sourcePath = arguments.page.sourcePath ?: ""
+		var mtime = len( sourcePath ) ? createObject( "java", "java.io.File" ).init( sourcePath ).lastModified() : 0
+		var cached = len( sourcePath ) ? variables.entryCache.get( sourcePath, mtime ) : {}
+		if ( !cached.isEmpty() ) {
+			return cached
+		}
+
+		var isPost = arguments.page.keyExists( "categories" )
+
+		var entry = {
+			title      : arguments.page.title,
+			url        : arguments.page.urlPath,
+			headings   : variables.textExtractor.extractHeadings( arguments.page.contentHtml ),
+			body       : variables.textExtractor.stripTags( arguments.page.contentHtml ),
+			markdown   : variables.markdownConverter.convert( arguments.page.contentHtml ),
+			tags       : arguments.page.tags ?: [],
+			type       : isPost ? "post" : "page",
+			categories : isPost ? arguments.page.categories : [],
+			updatedAt  : isPost ? arguments.page.date : docPageUpdatedAt( arguments.page, mtime )
+		}
+
+		if ( len( sourcePath ) ) {
+			variables.entryCache.set( sourcePath, mtime, entry )
+		}
+
+		return entry
+	}
+
+	/**
+	 * A docs page's own `updatedAt`: its frontmatter `date` when a project
+	 * happens to set one, else the source file's own last-modified time
+	 * (already computed once by buildEntry() for the cache key, reused here
+	 * rather than re-stat'ing the file), as an ISO-8601 instant - "" when
+	 * neither is available (no sourcePath at all, e.g. a synthetic page
+	 * built with no real source file).
+	 *
+	 * @page A docs page struct with `frontmatter` already set
+	 * @mtime The source file's own last-modified time in epoch millis, or 0 when there's no sourcePath
+	 */
+	private string function docPageUpdatedAt( required struct page, required numeric mtime ) {
+		var frontmatter = arguments.page.frontmatter ?: {}
+		var fmDate = trim( frontmatter.date ?: "" )
+		if ( len( fmDate ) ) {
+			return fmDate
+		}
+		return arguments.mtime > 0 ? createObject( "java", "java.time.Instant" ).ofEpochMilli( arguments.mtime ).toString() : ""
+	}
+
+	/**
+	 * Discards every cached entry - see SearchIndexer.bx's own clearCache() docblock.
+	 */
+	void function clearCache() {
+		variables.entryCache.clear()
+	}
+
+}

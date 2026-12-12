@@ -1,0 +1,13 @@
+#!/bin/sh
+if [ -z "${BOXLANG_PROCESS_PATH:-}" ]; then
+	BOXLANG_PROCESS_PATH="$0"
+	case "$BOXLANG_PROCESS_PATH" in
+		*/*) ;;
+		*) BOXLANG_PROCESS_PATH="$(command -v -- "$BOXLANG_PROCESS_PATH" 2>/dev/null || printf %s "$BOXLANG_PROCESS_PATH")" ;;
+	esac
+	case "$BOXLANG_PROCESS_PATH" in
+		*/*) BOXLANG_PROCESS_PATH="$(CDPATH= cd -P "${BOXLANG_PROCESS_PATH%/*}" && pwd -P)/${BOXLANG_PROCESS_PATH##*/}" ;;
+	esac
+fi
+export BOXLANG_PROCESS_PATH
+'/usr/local/boxlang/bin/boxlang' module:bxsites "$@"

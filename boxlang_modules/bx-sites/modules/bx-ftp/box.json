@@ -1,0 +1,54 @@
+{
+	"name": "BoxLang FTP & SFTP Module",
+	"version": "1.9.0+12",
+	"location": "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-ftp/1.9.0/bx-ftp-1.9.0.zip",
+	"author": "Ortus Solutions",
+	"homepage": "https://github.com/ortus-boxlang/bx-ftp",
+	"documentation": "https://github.com/ortus-boxlang/bx-ftp",
+	"repository": {
+		"type": "git",
+		"URL": "https://github.com/ortus-boxlang/bx-ftp"
+	},
+	"bugs": "https://github.com/ortus-boxlang/bx-ftp/issues",
+	"slug": "bx-ftp",
+	"shortDescription": "This BoxLang module provides FTP and SFTP file transfer capabilities.",
+	"type": "boxlang-modules",
+	"keywords": [
+		"boxlang",
+		"ftp",
+		"sftp",
+		"file-transfer",
+		"client",
+		"upload",
+		"download"
+	],
+	"boxlang": {
+		"minimumVersion": "1.0.0",
+		"moduleName": "ftp"
+	},
+	"private": false,
+	"license": [
+		{
+			"type": "Apache-2.0",
+			"URL": "https://www.apache.org/licenses/LICENSE-2.0"
+		}
+	],
+	"devDependencies": {
+		"commandbox-boxlang": "*",
+		"commandbox-cfformat": "*",
+		"commandbox-docbox": "*",
+		"testbox": "*"
+	},
+	"ignore": [
+		"**/.*",
+		"settings.gradle",
+		"gradlew.bat",
+		"gradlew",
+		"build.gradle",
+		"/src/**",
+		"gradle/**"
+	],
+	"scripts": {
+		"onRelease": "publish"
+	}
+}

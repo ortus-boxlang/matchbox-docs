@@ -1,0 +1,135 @@
+/**
+ * Shields LaTeX math spans (`$...$` inline, `$$...$$` block) from
+ * CommonMark's own inline parsing - `_`/`*` inside a formula would
+ * otherwise risk being read as emphasis markers, and bx-markdown/Flexmark
+ * has no math extension to lean on instead (module spec: math is rendered
+ * client-side by KaTeX, this module only needs to deliver the literal
+ * formula source to the browser intact).
+ *
+ * Same two-phase shape as TabsProcessor.bx: `protect()` swaps every
+ * formula for a plain alphanumeric token (no markdown-special characters
+ * at all, so it can never be mis-parsed) before `Markdown()` runs;
+ * `restore()` swaps the token back for the original formula text,
+ * HTML-escaped, once rendering is done. KaTeX's auto-render extension
+ * (loaded client-side, see layout.bxm) then scans the final page text for
+ * the `$`/`$$` delimiters and typesets them in the browser.
+ *
+ * Inline formulas require no whitespace touching either `$` (so
+ * `$5 and $10` is left alone rather than misread as one formula) and
+ * never span a line break; block formulas may span multiple lines. Both
+ * use `java.util.regex` directly - `reReplace()` has no callback-based
+ * replacement, only fixed/backreference strings, so a manual
+ * find/appendReplacement loop is the only way to mint one fresh token per
+ * match.
+ */
+class {
+
+	variables.blockPattern  = createObject( "java", "java.util.regex.Pattern" ).compile( "\$\$([\s\S]+?)\$\$" )
+	variables.inlinePattern = createObject( "java", "java.util.regex.Pattern" ).compile( "\$([^\s\$][^\$\n]*?[^\s\$]|[^\s\$])\$" )
+	variables.tokenPattern  = createObject( "java", "java.util.regex.Pattern" ).compile( "bxsitesmath[0-9a-f]{32}" )
+
+	/**
+	 * Replaces every `$...$`/`$$...$$` formula with a plain alphanumeric
+	 * token, so CommonMark's inline parsing can never mis-read a `_`/`*`
+	 * inside a formula as emphasis.
+	 *
+	 * @markdown The raw markdown body text
+	 *
+	 * @return { markdown: string with formulas replaced by placeholder tokens, formulas: { token: original delimited formula text } }
+	 */
+	struct function protect( required string markdown ) {
+		// Scanned run-by-run rather than as one whole-text regex pass, so a
+		// $...$/$$...$$ span shown *inside* a fenced code block (e.g. this
+		// module's own docs demonstrating the syntax as a literal example) is
+		// left completely untouched instead of being mistaken for real math -
+		// same FenceTracker.bx CommonMark-nesting awareness TabsProcessor.bx
+		// uses for its own `=== "..."` syntax.
+		var normalized = arguments.markdown.reReplace( char( 13 ) & char( 10 ), char( 10 ), "all" )
+		var lines = listToArray( normalized, char( 10 ), true )
+		var tracker = new "models.build.FenceTracker@bxsites"()
+		var fenced = lines.map( line => tracker.consume( line ) )
+
+		var formulas = {}
+		var outputLines = []
+		var i = 1
+		while ( i <= lines.len() ) {
+			if ( fenced[ i ] ) {
+				outputLines.append( lines[ i ] )
+				i++
+				continue
+			}
+
+			var runLines = []
+			while ( i <= lines.len() && !fenced[ i ] ) {
+				runLines.append( lines[ i ] )
+				i++
+			}
+
+			var afterBlocks = tokenizeMatches( runLines.toList( char( 10 ) ), variables.blockPattern, formulas )
+			var afterInline = tokenizeMatches( afterBlocks, variables.inlinePattern, formulas )
+			for ( var outLine in listToArray( afterInline, char( 10 ), true ) ) {
+				outputLines.append( outLine )
+			}
+		}
+
+		return { markdown : outputLines.toList( char( 10 ) ), formulas : formulas }
+	}
+
+	/**
+	 * Swaps every placeholder token from protect() back for its original,
+	 * HTML-escaped formula text, for KaTeX to typeset client-side.
+	 *
+	 * @html Already-rendered HTML (from Markdown() on protect()'s output)
+	 * @formulas protect()'s own `formulas` struct
+	 *
+	 * @return html with every placeholder token swapped back for its original (HTML-escaped) formula text
+	 */
+	string function restore( required string html, required struct formulas ) {
+		// One regex pass over `html` rather than one whole-string `.replace()`
+		// per formula - looping `.replace()` calls, each re-scanning the
+		// *entire* (already large) html for just one token, turns quadratic
+		// in the number of formulas on a page; a page with a few dozen (e.g.
+		// docs pages showing many `$name(...)$`-shaped code examples that
+		// happen to parse as "formulas") could take upwards of ten seconds
+		// where this takes milliseconds - same tokenizeMatches() shape
+		// protect() already uses for the reverse direction.
+		var matcher = variables.tokenPattern.matcher( arguments.html )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var replacement = arguments.formulas[ matcher.group() ] ?: matcher.group()
+			matcher.appendReplacement( buffer, createObject( "java", "java.util.regex.Matcher" ).quoteReplacement( encodeForHTML( replacement ) ) )
+		}
+		matcher.appendTail( buffer )
+		return buffer.toString()
+	}
+
+	/**
+	 * Replaces every match of `pattern` in `text` with a fresh token,
+	 * recording `token -> matched text` into `formulas` (mutated in place).
+	 *
+	 * @text The source text to scan
+	 * @pattern A compiled java.util.regex.Pattern
+	 * @formulas Accumulator struct, mutated in place
+	 */
+	private string function tokenizeMatches( required string text, required any pattern, required struct formulas ) {
+		var matcher = arguments.pattern.matcher( arguments.text )
+		var buffer = createObject( "java", "java.lang.StringBuilder" ).init()
+		while ( matcher.find() ) {
+			var token = nextToken()
+			arguments.formulas[ token ] = matcher.group()
+			matcher.appendReplacement( buffer, token )
+		}
+		matcher.appendTail( buffer )
+		return buffer.toString()
+	}
+
+	/**
+	 * A placeholder guaranteed to contain no markdown-special characters
+	 * (letters/digits only), so it always survives CommonMark inline
+	 * parsing as plain, unmangled text.
+	 */
+	private string function nextToken() {
+		return "bxsitesmath" & replace( createUUID(), "-", "", "all" )
+	}
+
+}

@@ -1,0 +1,201 @@
+/**
+ * Implements mkdocs-material-style content tabs:
+ *
+ *   === "Tab A"
+ *       Indented markdown content (4 spaces or a tab).
+ *
+ *   === "Tab B"
+ *       More content.
+ *
+ * Consecutive `=== "..."` blocks (separated by at most one blank line)
+ * form a single tab group. Flexmark (bx-markdown's underlying parser) has
+ * no native concept of this syntax and this module cannot fork it to add
+ * one, so this is a two-phase pre/post-processor around the normal
+ * `Markdown()` call instead:
+ *
+ *  1. `extract()` runs BEFORE conversion - it pulls every tab group out of
+ *     the raw markdown source and replaces it with a lone placeholder
+ *     `<div>` on its own line. A bare `<div ...></div>` at the start of a
+ *     line is recognized by CommonMark as an HTML block (type 6) and
+ *     passed through completely untouched until the next blank line, so
+ *     the placeholder survives `Markdown()` byte-for-byte.
+ *  2. `restore()` runs AFTER conversion - each tab's own dedented content
+ *     is itself rendered through the real markdown renderer (so nested
+ *     markdown, code fences, etc. all work inside a tab), assembled into
+ *     the final tab widget markup, and swapped in for its placeholder.
+ */
+class {
+
+	variables.tabHeaderPattern = "^===\s+""([^""]*)""\s*$"
+
+	/**
+	 * Pulls every `=== "Title"` tab group out of the raw markdown and
+	 * replaces it with a lone placeholder `<div>` on its own line.
+	 *
+	 * @markdown The raw markdown body text
+	 *
+	 * @return { markdown: string with tab groups replaced by placeholders, groups: array of { token, tabs: [ { title, content } ] } }
+	 */
+	struct function extract( required string markdown ) {
+		var normalized = arguments.markdown.reReplace( char( 13 ) & char( 10 ), char( 10 ), "all" )
+		var lines = listToArray( normalized, char( 10 ), true )
+		var outputLines = []
+		var groups = []
+		var tracker = new "models.build.FenceTracker@bxsites"()
+		var i = 1
+
+		while ( i <= lines.len() ) {
+			var line = lines[ i ]
+			// A `=== "..."` line inside a fenced code block (e.g. a doc page
+			// showing this very syntax as a literal example) is fence-protected
+			// text, not a real tab header - see FenceTracker.bx.
+			var fenced = tracker.consume( line )
+			if ( fenced || !trim( line ).reFind( variables.tabHeaderPattern ) ) {
+				outputLines.append( line )
+				i++
+				continue
+			}
+
+			// A tab group nested inside a list item has its own headers
+			// indented just to stay part of that item's content (see
+			// isTabBodyLine()'s own docblock) - the placeholder swapped in
+			// for the whole group has to carry that same indentation, or
+			// CommonMark reads it as un-indented enough to fall out of the
+			// list item (and split its `<ul>` in two) rather than as part
+			// of the list item's own content.
+			var groupIndent = line.reReplace( "\S.*", "", "one" )
+			var tabs = []
+			while ( i <= lines.len() && trim( lines[ i ] ).reFind( variables.tabHeaderPattern ) ) {
+				tracker.consume( lines[ i ] )
+				var title = trim( lines[ i ] ).reReplace( variables.tabHeaderPattern, "\1", "one" )
+				i++
+
+				var contentLines = []
+				while ( i <= lines.len() && isTabBodyLine( lines[ i ] ) ) {
+					tracker.consume( lines[ i ] )
+					contentLines.append( dedentTabLine( lines[ i ], groupIndent ) )
+					i++
+				}
+				while ( contentLines.len() && !len( trim( contentLines[ contentLines.len() ] ) ) ) {
+					contentLines.deleteAt( contentLines.len() )
+				}
+
+				tabs.append( { title : title, content : contentLines.toList( char( 10 ) ) } )
+
+				if (
+					i <= lines.len() && !len( trim( lines[ i ] ) )
+					&& i + 1 <= lines.len() && trim( lines[ i + 1 ] ).reFind( variables.tabHeaderPattern )
+				) {
+					i++
+				}
+			}
+
+			var token = "bxsitestabs" & replace( createUUID(), "-", "", "all" )
+			groups.append( { token : token, tabs : tabs } )
+			outputLines.append( "" )
+			outputLines.append( groupIndent & '<div class="bxsites-raw-block" data-bxsites-token="' & token & '"></div>' )
+			outputLines.append( "" )
+		}
+
+		return { markdown : outputLines.toList( char( 10 ) ), groups : groups }
+	}
+
+	/**
+	 * Renders each tab's own dedented content through the real markdown
+	 * renderer and swaps each placeholder for the assembled tab widget.
+	 *
+	 * @html Already-rendered HTML (from Markdown() on extract()'s output)
+	 * @groups extract()'s own `groups` array
+	 * @renderer Any object exposing `toHtml( markdown, options = {} )`, used to render each tab's own content
+	 * @markdownOptions Passthrough options forwarded to the renderer for each tab's content, same as the surrounding page
+	 *
+	 * @return html with every tab group placeholder swapped for its rendered widget markup
+	 */
+	string function restore( required string html, required array groups, required any renderer, struct markdownOptions = {} ) {
+		var result = arguments.html
+		for ( var group in arguments.groups ) {
+			var placeholder = '<div class="bxsites-raw-block" data-bxsites-token="' & group.token & '"></div>'
+			result = result.replace( placeholder, renderGroup( group, arguments.renderer, arguments.markdownOptions ), "one" )
+		}
+		return result
+	}
+
+	/**
+	 * Whether `line` still belongs to the tab body currently being read -
+	 * blank, or indented by a leading tab or at least 4 spaces - EXCEPT a
+	 * line that's itself a new `=== "..."` tab header, even one indented
+	 * far enough to pass the 4-space test (a tab group nested inside a
+	 * list item needs its own header indented to stay part of that list
+	 * item's content, so this can't be told apart from body content by
+	 * indentation alone - see extract()'s own docblock).
+	 *
+	 * @line A raw source line, still at its original indentation
+	 */
+	private boolean function isTabBodyLine( required string line ) {
+		if ( !len( trim( arguments.line ) ) ) {
+			return true
+		}
+		if ( trim( arguments.line ).reFind( variables.tabHeaderPattern ) ) {
+			return false
+		}
+		return arguments.line.reFind( "^(    |\t)" ) > 0
+	}
+
+	/**
+	 * Strips one tab body line's leading tab (or, when the group's own
+	 * `=== "..."` headers are themselves indented to stay inside an
+	 * enclosing list item, that same indentation plus 4 more spaces) of
+	 * indentation - matching whatever depth `isTabBodyLine()` required the
+	 * line to have to be read as this tab's own content in the first
+	 * place, so a nested tab group's content ends up dedented flush left,
+	 * same as a top-level one.
+	 *
+	 * @line A tab body line, prefixed with either a leading tab or (at least) `groupIndent`'s own length plus 4 spaces
+	 * @groupIndent The tab group's own header indentation (`""` for a top-level, un-nested group)
+	 */
+	private string function dedentTabLine( required string line, string groupIndent = "" ) {
+		if ( !len( trim( arguments.line ) ) ) {
+			return ""
+		}
+		if ( left( arguments.line, 1 ) == char( 9 ) ) {
+			return mid( arguments.line, 2, len( arguments.line ) )
+		}
+		var stripLength = len( arguments.groupIndent ) + 4
+		return mid( arguments.line, stripLength + 1, len( arguments.line ) )
+	}
+
+	/**
+	 * Assembles one tab group's nav buttons + panels markup, rendering each
+	 * tab's own content through `renderer`.
+	 *
+	 * @group One entry from extract()'s own `groups` array
+	 */
+	private string function renderGroup( required struct group, required any renderer, required struct markdownOptions ) {
+		var navHtml = sb{ "" }
+		var panelsHtml = sb{ "" }
+		var codeAnnotationProcessor = new "models.build.CodeAnnotationProcessor@bxsites"()
+		var idx = 0
+
+		for ( var tab in arguments.group.tabs ) {
+			idx++
+			var active = ( idx == 1 ) ? " bxsites-tab-btn--active" : ""
+			var panelActive = ( idx == 1 ) ? " bxsites-tab-panel--active" : ""
+
+			navHtml &= '<button type="button" class="bxsites-tab-btn' & active & '" data-bxsites-tab="' & idx & '">'
+				& encodeForHTML( tab.title ) & '</button>'
+
+			var codeExtracted = codeAnnotationProcessor.extractAndStrip( tab.content )
+			var tabHtml = arguments.renderer.toHtml( codeExtracted.markdown, arguments.markdownOptions )
+			tabHtml = codeAnnotationProcessor.applyToHtml( tabHtml, codeExtracted.annotations )
+			panelsHtml &= '<div class="bxsites-tab-panel' & panelActive & '" data-bxsites-tab="' & idx & '">'
+				& tabHtml
+				& '</div>'
+		}
+
+		return '<div class="bxsites-tabs" data-bxsites-tabgroup role="tablist">'
+			& '<div class="bxsites-tabs__nav">' & navHtml.toString() & '</div>'
+			& '<div class="bxsites-tabs__panels">' & panelsHtml.toString() & '</div>'
+			& '</div>'
+	}
+
+}

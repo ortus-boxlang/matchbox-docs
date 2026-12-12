@@ -1,0 +1,649 @@
+/**
+ * Resolves a theme folder and renders a single page through its `layout.bxm`
+ * (module spec section 5, step 4; section 6 theme contract).
+ *
+ * The `ThemeProvider` contract (module spec section 6) a theme folder must
+ * satisfy:
+ *   - `layout.bxm` (required) - the outer HTML shell + nav; receives
+ *     `variables.page`, `variables.nav`, `variables.siteConfig` and
+ *     `variables.themeDir` in scope, and includes the sibling body template
+ *     via `#variables.themeDir#/#variables.bodyFile#` (BoxLang's include scope-
+ *     absorption carries those variables through automatically - no explicit
+ *     hand-off).
+ *   - `page.bxm` (required) - the article body; renders `variables.page.contentHtml`
+ *     (the already-converted markdown, set by BuildPipeline before rendering).
+ *     `variables.page.toc`, `.prevPage`, `.nextPage`, `.breadcrumbs`, `.course`,
+ *     `.editUrl`, `.lastUpdated`, `.description`, `.tags`, `.icon`,
+ *     `.iconHtml`, `.summary`, `.ogImage` and `.urlPath` are always present too (defaulted by
+ *     `renderPage()` below if the caller didn't set them - empty
+ *     string/array when `bxsites.json`'s `repo.editUri`/`lastUpdated` aren't
+ *     configured, or the page has no matching frontmatter key), so a
+ *     theme's `page.bxm` never needs to guard their existence.
+ *     `variables.basePath` (module spec section 4's `baseURL`,
+ *     via BaseUrlResolver.bx) is always a root-relative path ending with
+ *     `/` - every internal `href`/`src` a theme renders should be prefixed
+ *     with it instead of a hardcoded `/`, so the site still works hosted
+ *     from a sub-path.
+ *   - `search.bxm` (optional, not yet enforced - module spec section 7,
+ *     deferred to Phase 4) - the search UI partial, included when
+ *     `bxsites.json`'s `search` is `true` (regardless of provider).
+ *     `variables.siteConfig.searchProvider.provider` (defaulted to `"local"`
+ *     by ConfigLoader.bx) tells it which UI to render - the built-in themes'
+ *     own `search.bxm` render the local MiniSearch search box for `"local"`, an
+ *     empty container for `"algolia"` (wired up by `layout.bxm` instead, via
+ *     Algolia DocSearch), and nothing for any other provider name, which a
+ *     project's own `theme/` override is then free to handle itself - see
+ *     docs/guides/search.md.
+ *   - `assets/` (optional) - theme CSS/JS, copied to `site/assets/theme/` by
+ *     BuildPipeline's asset pipeline. A layout should link any file directly
+ *     inside this folder (not a subdirectory - see
+ *     `BuildPipeline.buildTopLevelAssetManifest()`'s own docblock for why)
+ *     through `themeAssetUrl( "style.css" )` rather than a hand-written
+ *     `<link>`/`<script>` path - the same call resolves basePath AND
+ *     cache-busting fingerprinting together, for a built-in theme or a
+ *     custom one alike. `moduleAssetUrl( "copy-code.js" )` is the same
+ *     thing for this module's own shared, theme-independent scripts
+ *     (`variables.moduleAssetsDir`'s contents) - see docs/guides/themes.md's
+ *     "Writing a theme from scratch" section.
+ *   - `blog.bxm`/`blog-page.bxm` (both optional) - alternate outer shell/body
+ *     templates a theme can add on top of the required pair above. Neither
+ *     is enforced by `assertThemeProvider()` below - a theme missing either
+ *     (or both) simply keeps falling back to `layout.bxm`/`page.bxm`, the
+ *     same as any theme not implementing an optional file already does for
+ *     `search.bxm`. See `renderPage()`'s own docblock for exactly which
+ *     candidate wins when.
+ *
+ * `variables.versions` (`[ { label, url } ]`, "Latest" first) and
+ * `variables.currentVersion` (the `label` being rendered right now) back
+ * a version switcher for projects using the `docs/versions/` convention
+ * (VersionsDiscoverer.bx) - empty/`"Latest"` for a project that isn't
+ * versioned, so a theme only needs to render the switcher when
+ * `variables.versions.len() gt 1`.
+ *
+ * `variables.locales` (`[ { code, label, url, dir, flag } ]`, the default locale
+ * first) and `variables.currentLocale` (the `code` being rendered right
+ * now) back a language switcher for projects using the `docs/i18n/`
+ * convention (LocalesDiscoverer.bx) the same way - a theme only needs to
+ * render it when `variables.locales.len() gt 1`. `variables.currentLocaleDir`
+ * (`"ltr"`/`"rtl"`) is the current locale's own text direction, stamped
+ * onto `<html dir="...">`. `variables.page.isFallbackContent` (defaulted to
+ * `false` below if unset) is `true` for a page rendered in a locale that
+ * has no translation for it yet - showing the default locale's own content
+ * instead of a broken link, per mergeLocalePages()'s docblock; a theme's
+ * `page.bxm` can check it to show a "not yet translated" notice.
+ *
+ * `functions` (module spec section 8, `docs/functions.bxs` - FunctionsLoader.bx)
+ * - a project's own "magic functions", each named with a leading `$` - are
+ * bound directly into this scope, unprefixed, right before `layout.bxm` is
+ * included below: `functions = { "$greet" : <fn> }` makes `$greet(...)`
+ * callable bare from `layout.bxm`/`page.bxm` (or any further sibling
+ * `.bxm` a project's own `theme/` override includes), the same
+ * include-scope-absorption trick this class already relies on for
+ * `variables.page`/`variables.siteConfig` etc. - see docs/guides/variables-and-functions.md.
+ *
+ * `variables.data` (docs/guides/data-files.md - DataLoader.bx) is a
+ * project's own `docs/data/*.yaml|.yml|.json` files, one top-level key per
+ * file - bound the same bare, include-scope-absorbed way, so `layout.bxm`/
+ * `page.bxm` can read `data.<file>.<key>` directly.
+ *
+ * Thread safety: none of the above actually lives on THIS class's own
+ * `variables` scope any more - `variables` here holds only pure,
+ * deterministic, request-independent data (`requiredFiles`, `stringsResolver`,
+ * `templateResolutionCache`), safe for concurrent `renderPage()` calls on
+ * the same (singleton) instance. Every per-render value is a `var` local
+ * inside `renderPage()`, handed to a fresh `RendererEncapsulator.bx`
+ * instance per call - BoxLang's `include` only ever absorbs the *current*
+ * component instance's own `variables` scope, so that fresh instance, not
+ * this one, is what `layout.bxm`/`page.bxm` actually see as
+ * `variables.page`/`variables.nav`/etc. See `RendererEncapsulator.bx`'s own
+ * docblock for why.
+ */
+class {
+
+	/**
+	 * The files every theme folder must provide (the required half of the
+	 * `ThemeProvider` contract documented on this class).
+	 */
+	variables.requiredFiles = [ "layout.bxm", "page.bxm" ]
+
+	/**
+	 * Resolves the theme-chrome UI strings (search placeholder, "On this
+	 * page", the 404 page, ...) for the locale being rendered right now -
+	 * see StringsResolver.bx's own docblock.
+	 */
+	variables.stringsResolver = new "models.config.StringsResolver@bxsites"()
+
+	/**
+	 * Resolves a project's content root (docs/, src/, a custom `source:`, or
+	 * the project root itself) - `.theme`/`.themes/<name>` (below) live
+	 * inside it, not at the project root, so a multi-domain repo's several
+	 * project roots each carry their own theme override independently. Pure/
+	 * stateless (SourceDirResolver.bx's own docblock), so sharing this one
+	 * instance across concurrent `resolveThemeDir()` calls is safe.
+	 */
+	variables.sourceDirResolver = new "models.config.SourceDirResolver@bxsites"()
+
+	/**
+	 * Reads a theme's optional `theme.json` manifest (slug + exposed slots).
+	 * Memoized per theme folder, so safe to share across concurrent renders.
+	 */
+	variables.manifestReader = new "models.build.ThemeManifest@bxsites"()
+
+	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
+
+	/**
+	 * Swaps in a fake/test resolver - same pattern as `setConfigLoader()`
+	 * elsewhere, for unit tests that want to drive `resolveThemeDir()`
+	 * without a real bxsites.yaml on disk.
+	 *
+	 * @resolver Any object exposing `resolveConfigured( projectRoot )` -> absolute path
+	 */
+	void function setSourceDirResolver( required any resolver ) {
+		variables.sourceDirResolver = arguments.resolver
+	}
+
+	/**
+	 * Memoized `<themeDir>/<candidate>.bxm` existence checks, keyed
+	 * `"#themeDir#::#candidate#"` - pure and deterministic for the life of
+	 * one build process (a theme's own files don't change mid-build), so
+	 * safe to populate from concurrent `renderPage()` calls with no lock:
+	 * the worst case is two threads independently computing and writing the
+	 * same boolean to the same key, which is idempotent. Same shape as
+	 * ColdBox's own `Renderer.cfc` `locateViewCache`/`locateLayoutCache`.
+	 */
+	variables.templateResolutionCache = {}
+
+	/**
+	 * Resolution order - every override location lives inside the project's
+	 * resolved content root (`SourceDirResolver.resolveConfigured()`: docs/,
+	 * src/, a custom `source:`, or the project root itself for `source: .`),
+	 * not at the project root - a multi-domain repo's several independent
+	 * project roots (each own `bxsites.yaml` + content root) each carry their
+	 * own theme override this way, with no risk of one domain's `.theme/`
+	 * shadowing another's:
+	 *   1. `<contentRoot>/.theme/` - a project's own authored, complete theme,
+	 *      if it satisfies the `ThemeProvider` contract - an all-or-nothing
+	 *      replacement, wins outright over everything else.
+	 *   2. `<contentRoot>/.themes/<themeName>/` - a theme `install:theme`
+	 *      downloaded from ForgeBox (ThemeInstaller.bx), letting a project
+	 *      carry several installed themes side by side and switch between
+	 *      them purely by name.
+	 *   3. This module's own built-in `resources/themes/<themeName>`
+	 *      (section 6).
+	 * For 2 and 3, a `<contentRoot>/.overrides/<themeName>/` folder, when
+	 * present, is layered on top: its files (layouts, body templates, slots,
+	 * assets, ...) replace the theme's same-named files and add new ones. The
+	 * theme and its overrides are merged into `<projectRoot>/.cache/theme/<themeName>/`
+	 * and that merged folder is what renders, so every include, asset and
+	 * cache-busting path works exactly as it does for an unmodified theme.
+	 *
+	 * @themeName The configured theme name (bxsites.json's `theme.name`)
+	 * @projectRoot Absolute path to the project root
+	 *
+	 * @return Absolute path to the resolved theme's own folder - or, for
+	 *         a built-in theme with no overrides (case 3 above), the virtual
+	 *         `/bxmodules/bxsites/...` path builtInThemesDir() returns instead
+	 *         (see its own docblock)
+	 */
+	string function resolveThemeDir( required string themeName, required string projectRoot ) {
+		var contentRoot = variables.sourceDirResolver.resolveConfigured( arguments.projectRoot )
+
+		var projectTheme = contentRoot & "/.theme"
+		if ( directoryExists( projectTheme ) ) {
+			return assertThemeProvider( projectTheme )
+		}
+
+		var baseDir = ""
+		var installedTheme = contentRoot & "/.themes/" & arguments.themeName
+		var builtIn = builtInThemesDir() & "/" & arguments.themeName
+		if ( directoryExists( installedTheme ) ) {
+			baseDir = installedTheme
+		} else if ( directoryExists( builtIn ) ) {
+			baseDir = builtIn
+		} else {
+			throw(
+				type    = "BxSites.ThemeNotFound",
+				message = "No theme found for [#arguments.themeName#] - looked in [#projectTheme#], [#installedTheme#] and [#builtIn#]"
+			)
+		}
+
+		assertManifestSlug( baseDir, arguments.themeName )
+		assertThemeProvider( baseDir )
+
+		var overridesDir = contentRoot & "/.overrides/" & arguments.themeName
+		if ( directoryExists( overridesDir ) ) {
+			return applyOverrides( baseDir, overridesDir, arguments.projectRoot, arguments.themeName )
+		}
+		return baseDir
+	}
+
+	/**
+	 * Layers a project's `.overrides/<themeName>/` folder onto a resolved
+	 * theme: copies the theme into `<projectRoot>/.cache/theme/<themeName>/`
+	 * (fresh every build), then copies the overrides over it. Merging into one
+	 * folder, rather than resolving file by file at render time, keeps the
+	 * theme contract untouched: a theme's `layout.bxm` still includes
+	 * `#variables.themeDir#/#variables.bodyFile#`, and asset fingerprinting
+	 * and `themeAssetUrl()` see the final, merged files.
+	 *
+	 * @baseDir The theme folder being overridden (virtual path for a built-in theme)
+	 * @overridesDir `<contentRoot>/.overrides/<themeName>`
+	 * @projectRoot Absolute path to the project root (owns `.cache/`)
+	 * @themeName The theme slug
+	 *
+	 * @return Absolute path to the merged theme folder
+	 */
+	private string function applyOverrides( required string baseDir, required string overridesDir, required string projectRoot, required string themeName ) {
+		warnUnknownSlotOverrides( arguments.baseDir, arguments.overridesDir, arguments.themeName )
+
+		var merged = arguments.projectRoot & "/.cache/theme/" & arguments.themeName
+		if ( directoryExists( merged ) ) {
+			directoryDelete( merged, true )
+		}
+		directoryCreate( merged, true )
+		directoryCopy( arguments.baseDir, merged, true )
+
+		// directoryCopy() refuses to overwrite an existing file, so the
+		// overrides are laid over the copy one file at a time.
+		for ( var overrideFile in directoryList( arguments.overridesDir, true, "path", "*", "asc", "file" ) ) {
+			var destination = merged & "/" & variables.pathRelativizer.relativeTo( arguments.overridesDir, overrideFile )
+			directoryCreate( getDirectoryFromPath( destination ), true, true )
+			fileCopy( overrideFile, destination )
+		}
+
+		return merged
+	}
+
+	/**
+	 * Prints a build warning for each `.overrides/<themeName>/slots/<name>.bxm`
+	 * the theme does not expose (per its `theme.json`), so a typo in a slot
+	 * name is visible instead of silently ignored. A theme with no manifest
+	 * has nothing to check against, so it never warns here.
+	 *
+	 * @baseDir The theme folder being overridden
+	 * @overridesDir `<contentRoot>/.overrides/<themeName>`
+	 * @themeName The theme slug
+	 */
+	private void function warnUnknownSlotOverrides( required string baseDir, required string overridesDir, required string themeName ) {
+		var slotsDir = arguments.overridesDir & "/slots"
+		if ( !directoryExists( slotsDir ) ) {
+			return
+		}
+
+		var manifest = variables.manifestReader.load( arguments.baseDir )
+		if ( !manifest.exists ) {
+			return
+		}
+
+		for ( var fileName in directoryList( slotsDir, false, "name" ) ) {
+			if ( !fileName.reFindNoCase( "\.bxm$" ) ) {
+				continue
+			}
+			var slotName = fileName.reReplaceNoCase( "\.bxm$", "" )
+			if ( !manifest.slots.contains( slotName ) ) {
+				println( "Warning: .overrides/#arguments.themeName#/slots/#fileName# is not a slot theme [#arguments.themeName#] exposes (exposes: #manifest.slots.len() ? manifest.slots.toList( ', ' ) : 'none'#); it will be ignored" )
+			}
+		}
+	}
+
+	/**
+	 * Fails fast when a built-in or installed theme's `theme.json` names a
+	 * different slug than the folder it lives in, since the slug is what
+	 * `theme.name` and `.overrides/<slug>/` resolve against.
+	 *
+	 * @themeDir The theme folder
+	 * @themeName The folder name / configured theme name
+	 */
+	private void function assertManifestSlug( required string themeDir, required string themeName ) {
+		var manifest = variables.manifestReader.load( arguments.themeDir )
+		if ( manifest.exists && len( manifest.slug ) && manifest.slug != arguments.themeName ) {
+			throw(
+				type    = "BxSites.InvalidTheme",
+				message = "Theme at [#arguments.themeDir#] declares slug [#manifest.slug#] in theme.json but lives in a folder named [#arguments.themeName#]"
+			)
+		}
+	}
+
+	/**
+	 * Validates that a resolved theme folder satisfies the `ThemeProvider`
+	 * contract (this class's own docblock), so a broken/incomplete theme
+	 * fails with one clear message up front instead of a confusing
+	 * `include` error deep inside rendering.
+	 *
+	 * @themeDir Absolute path to a theme folder that exists
+	 *
+	 * @return The same themeDir, unchanged, if it satisfies the contract
+	 */
+	private string function assertThemeProvider( required string themeDir ) {
+		var dir = arguments.themeDir
+		var missing = variables.requiredFiles.filter( fileName => !fileExists( dir & "/" & fileName ) )
+
+		if ( missing.len() ) {
+			throw(
+				type    = "BxSites.InvalidTheme",
+				message = "Theme at [#dir#] is missing required file(s): #missing.toList( ', ' )#"
+			)
+		}
+
+		for ( var gap in findCacheBustingGaps( dir ) ) {
+			// A literal "#" (the docs anchor below) can't appear bare in a
+			// BoxLang string - it starts an interpolation - so char( 35 )
+			// builds it instead, same convention as every other
+			// char( 35 )-using string in this codebase.
+			println( "Warning: " & gap & " - see docs/guides/themes.md" & char( 35 ) & "writing-a-theme-from-scratch for themeAssetUrl()/moduleAssetUrl()" )
+		}
+
+		return dir
+	}
+
+	/**
+	 * Non-fatal, best-effort scan for the exact silent-regression class
+	 * that motivated `themeAssetUrl()`/`moduleAssetUrl()`
+	 * (RendererEncapsulator.bx) in the first place: a theme's own template
+	 * source hand-writing a path to its own CSS/JS (or one of this
+	 * module's shared scripts) instead of calling either helper, so a
+	 * content edit never gets a new filename and a browser can go on
+	 * serving a stale cached copy forever - with no build error or broken
+	 * page to point at the mistake. A theme using the older
+	 * `variables.siteConfig.theme.styleUrl ?: '...'` idiom (pre-dating
+	 * `themeAssetUrl()`) is NOT flagged - BuildPipeline.bx still populates
+	 * `theme.styleUrl` for exactly this backward-compat case, so it's
+	 * outdated style, not a cache-busting gap.
+	 *
+	 * Deliberately simple/textual rather than a real `.bxm` parse - a false
+	 * negative (a gap this misses) leaves today's exact silent behavior,
+	 * no worse than before this existed; a false positive is just a noisy
+	 * but harmless println(), never a build failure either way.
+	 *
+	 * @themeDir Absolute/virtual path to an already-contract-validated theme folder
+	 *
+	 * @return Array of human-readable warning strings, one per file with a detected gap - empty when none found
+	 */
+	private array function findCacheBustingGaps( required string themeDir ) {
+		var gaps = []
+		var candidateFiles = [ "layout.bxm", "page.bxm", "blog.bxm", "blog-page.bxm", "home.bxm", "search.bxm" ]
+		// This module's own shared, theme-independent assets (BuildPipeline.bx's
+		// copyAssetsFresh()) - kept in sync by hand since both lists are short
+		// and change rarely; a new shared asset simply isn't flagged here
+		// until added to both.
+		var moduleAssetNames = [
+			"copy-code.js", "admonition-collapse.js", "nav-toggle.js", "toc-collapse.js",
+			"highlight-boxlang.js", "tabs.js", "conditional-content-init.js", "course-progress.js",
+			"prompt-init.js", "contact-form-init.js", "code-lines.js",
+			"search.js", "mermaid-init.js", "math-init.js", "openapi-init.js",
+			"image-gallery-init.js", "page-actions-init.js", "cloud-content-init.js", "comments-init.js"
+		]
+
+		for ( var fileName in candidateFiles ) {
+			var filePath = arguments.themeDir & "/" & fileName
+			if ( !fileExists( filePath ) ) {
+				continue
+			}
+
+			var source = fileRead( filePath )
+			var alreadyCacheBusted = source.findNoCase( "themeAssetUrl(" )
+				|| source.findNoCase( "moduleAssetUrl(" )
+				|| source.findNoCase( ".styleUrl" )
+
+			if ( alreadyCacheBusted ) {
+				continue
+			}
+
+			if ( source.find( "assets/theme/" ) ) {
+				gaps.append( "#fileName# references assets/theme/... directly, with no cache-busting" )
+				continue
+			}
+
+			for ( var assetName in moduleAssetNames ) {
+				if ( source.findNoCase( "assets/" & assetName ) ) {
+					gaps.append( "#fileName# references assets/#assetName# directly, with no cache-busting" )
+					break
+				}
+			}
+		}
+
+		return gaps
+	}
+
+	/**
+	 * Virtual path to this module's own bundled themes folder, via
+	 * BoxLang's own automatic per-module mapping - `this.mapping =
+	 * "bxsites"` in ModuleConfig.bx makes BoxLang register `/bxmodules/bxsites`
+	 * pointing at this module's own root automatically, for every module,
+	 * no `registerMapping()` of our own needed. Resolves the same way
+	 * whether the module is fully activated or just loaded for a unit
+	 * test, and cross-platform by construction (it's a virtual path, not
+	 * an OS one).
+	 */
+	string function builtInThemesDir() {
+		return "/bxmodules/bxsites/resources/themes"
+	}
+
+	/**
+	 * Virtual path to this module's own shared (theme-independent) assets
+	 * folder - exposed to every theme at render time as `variables.moduleAssetsDir`,
+	 * so a theme can `<bx:include template="#variables.moduleAssetsDir#/icons.bxm">`
+	 * for the shared repo/social icon partial rather than duplicating it.
+	 * Same automatic `/bxmodules/bxsites` module mapping as `builtInThemesDir()`
+	 * above - see its own docblock for why.
+	 */
+	private function computeModuleAssetsDir() {
+		return "/bxmodules/bxsites/resources/assets"
+	}
+
+	/**
+	 * Turns a real, OS-native absolute path into a virtual path `include`/
+	 * `<bx:include template="...">` can resolve, via one of the two
+	 * mappings ModuleConfig.bx's `onLoad()` registers:
+	 *  - `/bxApp`, onto the directory `bxSites` was invoked from
+	 *    (`server.cli.executionPath`) - used whenever the given path is
+	 *    under that directory (bxSites' own real usage always is), as a
+	 *    tidy invocation-relative path.
+	 *  - `/bxAppRoot`, onto the OS/drive root - the fallback for a path
+	 *    outside that directory entirely (an explicit `--projectRoot`
+	 *    elsewhere, or - only relevant to this module's own test suite -
+	 *    a temp directory a spec created for its own throwaway fixtures,
+	 *    since specs call this class directly, bypassing `main()` and its
+	 *    `/bxApp` mapping).
+	 * Either way, Windows' backslashes are normalized to forward slashes
+	 * along the way - a no-op on Linux/Mac, where paths already look the
+	 * way `include` expects.
+	 *
+	 * @path A real absolute filesystem path, in whatever format the current OS gives it
+	 *
+	 * @return A virtual path prefixed with whichever of the two mappings applies
+	 */
+	private string function toVirtualPath( required string path ) {
+		return new "models.build.VirtualPaths@bxsites"().toVirtualPath( arguments.path )
+	}
+
+	/**
+	 * Resolves `<themeDir>/<candidate>.bxm` when it exists, else `fallback`
+	 * - the shared mechanism behind both `layoutHint`/`bodyHint` and the
+	 * frontmatter `layout:` override (renderPage()'s own docblock). A
+	 * `candidate` naming a file the theme doesn't have is never an error -
+	 * it just silently resolves to `fallback`, the same "optional file,
+	 * fall back to the required one" shape `search.bxm` already has.
+	 *
+	 * @themeDir Absolute/virtual path to a resolved theme folder (must already be filesystem-resolvable via `fileExists()`, i.e. the same form passed to the final `include`)
+	 * @candidate A bare template name with no extension, e.g. `"blog"` - an empty string always resolves straight to `fallback`, no lookup needed
+	 * @fallback The already-known-to-exist file name to fall back to, e.g. `"layout.bxm"`/`"page.bxm"`
+	 *
+	 * @return `<candidate>.bxm` or `fallback`
+	 */
+	private string function resolveTemplateFile( required string themeDir, required string candidate, required string fallback ) {
+		var name = trim( arguments.candidate )
+		if ( !len( name ) ) {
+			return arguments.fallback
+		}
+
+		var cacheKey = arguments.themeDir & "::" & name
+		if ( !variables.templateResolutionCache.keyExists( cacheKey ) ) {
+			variables.templateResolutionCache[ cacheKey ] = fileExists( arguments.themeDir & "/" & name & ".bxm" )
+		}
+
+		return variables.templateResolutionCache[ cacheKey ] ? ( name & ".bxm" ) : arguments.fallback
+	}
+
+	/**
+	 * Renders one page through its theme's `layout.bxm`/`page.bxm` (or
+	 * whichever alternate templates resolve instead - see below),
+	 * defaulting `tags`/`icon`/`summary`/`ogImage` on `page` first if
+	 * frontmatter left any of them unset.
+	 *
+	 * Two independent template slots, each with its own fallback chain:
+	 *   - The outer shell: `layoutHint` (e.g. `"blog"`, passed by a caller
+	 *     that already knows this page's own content type - BuildPipeline.bx's
+	 *     blog `indexPages` loop) resolves to `<themeDir>/<layoutHint>.bxm`
+	 *     when the active theme has it, else `layout.bxm`.
+	 *   - The body: `page.layout` (a page's own frontmatter `layout:` key,
+	 *     DocsLoader.bx/BlogDiscoverer.bx) wins whenever it's set - "if the
+	 *     user overrides the layout in the frontmatter, we respect it" -
+	 *     else `bodyHint` (e.g. `"blog-page"`, passed the same way as
+	 *     `layoutHint` above, for BuildPipeline.bx's blog `posts` loop),
+	 *     else `page.bxm`. Either way, a candidate naming a file the theme
+	 *     doesn't have silently falls back rather than failing the build -
+	 *     see `resolveTemplateFile()`.
+	 *
+	 * @page A page struct with an added `contentHtml` key (the already-converted markdown body)
+	 * @nav The site's nav tree, from NavBuilder.build()
+	 * @config The site's bxsites.json config
+	 * @themeDir Absolute path to the resolved theme folder (from resolveThemeDir())
+	 * @basePath Root-relative base path ending with `/` (BaseUrlResolver's `basePath`) - defaults to `/`
+	 * @versions Version switcher entries as `[ { label, url } ]` ("Latest" first, then each discovered docs/versions/ folder) - empty when the project doesn't use versioning
+	 * @currentVersion The `label` (from `versions`) of the version being rendered right now - `"Latest"` for the default/unversioned build
+	 * @locales Language switcher entries as `[ { code, label, url, dir, flag } ]` (default locale first, then each discovered docs/i18n/ folder) - empty when the project doesn't use i18n
+	 * @currentLocale The `code` (from `locales`) of the locale being rendered right now - the default locale's own code for an unlocalized build
+	 * @currentLocaleDir `"ltr"`/`"rtl"` - the current locale's own text direction, stamped onto `<html dir="...">`
+	 * @functions FunctionsLoader.load()'s own output (module spec section 8) - each `$`-prefixed magic function bound directly into this scope, bare-callable from `layout.bxm`/`page.bxm`
+	 * @data DataLoader.load()'s own output (docs/guides/data-files.md) - bound bare as `variables.data`, so `layout.bxm`/`page.bxm` (or a project's own `theme/` override) can read `data.<file>.<key>` directly, the same way they already read `page`/`siteConfig`
+	 * @layoutHint A bare outer-shell template name with no extension, e.g. `"blog"` - `""` (the default) always renders through `layout.bxm`
+	 * @bodyHint A bare body template name with no extension, e.g. `"blog-page"` - only consulted when `page.layout` is unset; `""` (the default) always renders through `page.bxm`
+	 *
+	 * @return The rendered page HTML
+	 */
+	string function renderPage(
+		required struct page,
+		required array nav,
+		required struct config,
+		required string themeDir,
+		string basePath = "/",
+		array versions = [],
+		string currentVersion = "Latest",
+		array locales = [],
+		string currentLocale = "",
+		string currentLocaleDir = "ltr",
+		struct functions = {},
+		struct data = {},
+		string layoutHint = "",
+		string bodyHint = ""
+	) {
+		var page = arguments.page
+		if ( !page.keyExists( "toc" ) ) {
+			page.toc = []
+		}
+		if ( !page.keyExists( "prevPage" ) ) {
+			page.prevPage = { title : "", url : "" }
+		}
+		if ( !page.keyExists( "nextPage" ) ) {
+			page.nextPage = { title : "", url : "" }
+		}
+		if ( !page.keyExists( "breadcrumbs" ) ) {
+			page.breadcrumbs = []
+		}
+		if ( !page.keyExists( "course" ) ) {
+			page.course = variables.courseContext.empty()
+		}
+		if ( !page.keyExists( "editUrl" ) ) {
+			page.editUrl = ""
+		}
+		if ( !page.keyExists( "lastUpdated" ) ) {
+			page.lastUpdated = ""
+		}
+		if ( !page.keyExists( "description" ) ) {
+			page.description = ""
+		}
+		if ( !page.keyExists( "tags" ) ) {
+			page.tags = []
+		}
+		if ( !page.keyExists( "icon" ) ) {
+			page.icon = ""
+		}
+		if ( !page.keyExists( "iconHtml" ) ) {
+			page.iconHtml = ""
+		}
+		if ( !page.keyExists( "summary" ) ) {
+			page.summary = ""
+		}
+		if ( !page.keyExists( "ogImage" ) ) {
+			page.ogImage = ""
+		}
+		if ( !page.keyExists( "markdownUrl" ) ) {
+			page.markdownUrl = ""
+		}
+		if ( !page.keyExists( "isFallbackContent" ) ) {
+			page.isFallbackContent = false
+		}
+		if ( !page.keyExists( "urlPath" ) ) {
+			page.urlPath = ""
+		}
+		if ( !page.keyExists( "canonicalUrl" ) ) {
+			page.canonicalUrl = ""
+		}
+
+		// `include` treats a leading "/" as relative to a registered
+		// mapping, not the real OS filesystem. Resolving this here (rather
+		// than at each individual include call site inside
+		// layout.bxm/page.bxm/icons.bxm/etc.) fixes every nested theme
+		// include across all built-in themes with zero per-theme changes,
+		// since this is the only thing any theme ever builds an include
+		// path from.
+		//
+		// arguments.themeDir is either this module's own builtInThemesDir()
+		// - already a virtual `/bxmodules/bxsites/...` path (BoxLang's own
+		// automatic per-module mapping - see that function's own docblock)
+		// and used as-is - or a real OS absolute path under a project's
+		// own theme/ override, which toVirtualPath() below turns into a
+		// working virtual path instead.
+		var themeDirVirtual = arguments.themeDir.left( 11 ) == "/bxmodules/"
+			? arguments.themeDir
+			: toVirtualPath( arguments.themeDir )
+		var basePath = len( trim( arguments.basePath ) ) ? arguments.basePath : "/"
+		var moduleAssetsDir = computeModuleAssetsDir()
+		var currentLocaleDir = listFindNoCase( "ltr,rtl", arguments.currentLocaleDir ) ? arguments.currentLocaleDir : "ltr"
+		var strings = variables.stringsResolver.resolve( arguments.currentLocale, arguments.config.i18n ?: { "defaultLocale" : { "code" : "en", "label" : "English" }, "locales" : [] } )
+
+		var layoutFile = resolveTemplateFile( themeDirVirtual, arguments.layoutHint, "layout.bxm" )
+		var bodyCandidate = len( trim( page.layout ?: "" ) ) ? trim( page.layout ) : arguments.bodyHint
+		var bodyFile = resolveTemplateFile( themeDirVirtual, bodyCandidate, "page.bxm" )
+
+		// Rendered through a fresh RendererEncapsulator.bx instance per call
+		// (see its own docblock) - never `include`d directly from here - so
+		// none of the values above ever touch this (singleton) instance's
+		// own `variables` scope, keeping concurrent renderPage() calls on
+		// the same instance race-free.
+		var encapsulator = new "models.build.RendererEncapsulator@bxsites"()
+		return encapsulator.render(
+			page,
+			arguments.nav,
+			arguments.config,
+			themeDirVirtual,
+			layoutFile,
+			bodyFile,
+			basePath,
+			moduleAssetsDir,
+			arguments.versions,
+			arguments.currentVersion,
+			arguments.locales,
+			arguments.currentLocale,
+			currentLocaleDir,
+			strings,
+			variables.stringsResolver,
+			arguments.data,
+			arguments.functions,
+			variables.manifestReader.load( themeDirVirtual )
+		)
+	}
+
+}

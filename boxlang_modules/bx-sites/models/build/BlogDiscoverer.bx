@@ -1,0 +1,216 @@
+/**
+ * Discovers a project's blog posts "by convention" - any `.md` file
+ * anywhere under `docs/blog/posts/`, at any depth, is a post, with no
+ * config beyond just existing there (mirrors VersionsDiscoverer.bx/
+ * LocalesDiscoverer.bx's own by-convention discovery). Projects that don't
+ * blog simply have no `docs/blog/posts/` folder, and this returns an empty
+ * array.
+ *
+ * Subfolders under `docs/blog/posts/` (`posts/2026/`, `posts/2026/03/`, or
+ * any scheme a project likes) are purely an authoring convenience for
+ * keeping a large flat folder browsable while editing - nothing here reads
+ * them for anything. A post's sort order, its year archive
+ * (`blog/archive/<year>/` - see BlogBuilder.bx), and its URL are all
+ * derived from frontmatter (`date`, `slug`/filename) alone, so a post's
+ * folder and its actual `date` are free to disagree without breaking
+ * anything - there's never a need to refile a post if its year "changes"
+ * (a draft written in December, published in January, say).
+ *
+ * Each loaded post is shaped as a superset of DocsLoader.bx's own page
+ * struct (`relativePath`/`sourcePath`/`urlPath`/`title`/`description`/
+ * `hidden`/`showToc`/`tags`/`frontmatter`/`icon`/`summary`/`ogImage`/`body`), so
+ * BuildPipeline.bx's existing per-page finishing steps (convertMarkdown(),
+ * assignTableOfContents(), assignEditAndLastUpdated(), assignOgImages(),
+ * assignMarkdownUrl(), assignIconHtml()) all work against a post unchanged -
+ * `relativePath` is deliberately the post's own real `docs/`-relative source
+ * path (`"blog/posts/<file>.md"`, or `"blog/posts/2026/<file>.md"` when
+ * filed under a subfolder), so an edit URL/git-blame lookup/"Download
+ * Markdown" link/MarkdownPublisher.bx copy all resolve to the real file,
+ * exactly like a normal docs page - `urlPath` is independent of it, computed
+ * from the post's own slug instead (its own bare filename by default,
+ * regardless of which subfolder it's authored under - see slugify()),
+ * since a post's own pretty URL (`blog/<slug>/index.html`) intentionally
+ * doesn't mirror the `posts/` folder structure at all.
+ */
+class {
+
+	variables.frontmatterParser = new "models.build.FrontmatterParser@bxsites"()
+	variables.pathRelativizer = new "models.build.PathRelativizer@bxsites"()
+	variables.courseContext = new "models.build.CourseContext@bxsites"()
+
+	/**
+	 * Loads every post under `docs/blog/posts/`, at any subfolder depth
+	 * (this class's own docblock), newest first by `date`. A post with
+	 * frontmatter `draft: true` is skipped unless `includeDrafts` is `true`
+	 * - no verb wires that in v1 (always `false` in a real build), kept as
+	 * a parameter so a future preview flag, or a test, can opt in without a
+	 * signature change.
+	 *
+	 * @docsDir Absolute path to the project's docs/ directory
+	 * @includeDrafts Include posts whose frontmatter sets `draft: true`
+	 *
+	 * @return Array of post structs, newest first: { relativePath, sourcePath, urlPath, slug, title, description, hidden, showToc, tags, frontmatter, icon, summary, ogImage, layout, body, date, authors, categories, draft, image }
+	 */
+	array function load( required string docsDir, boolean includeDrafts = false ) {
+		var postsDir = arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts"
+
+		if ( !directoryExists( postsDir ) ) {
+			return []
+		}
+
+		// Captured into a local - an arrow function's own `arguments` scope
+		// is its own (item/index/array, per array .filter()'s own callback
+		// signature), not load()'s, so `arguments.includeDrafts` inside the
+		// closure below would look up a key that was never there.
+		var includeDrafts = arguments.includeDrafts
+
+		var posts = directoryList( postsDir, true, "path", "*.md" )
+			.map( path => loadFile( postsDir, path ) )
+			.filter( post => includeDrafts || !post.draft )
+
+		assertUniqueSlugs( posts )
+
+		posts.sort( ( a, b ) => compare( b.date, a.date ) )
+
+		return posts
+	}
+
+	/**
+	 * Loads one post the same way load() would, for a caller that only
+	 * needs to re-read the file that changed (BuildPipeline.rebuildPage()).
+	 *
+	 * @docsDir Absolute path to the docs directory that holds `blog/posts/`
+	 * @filePath Absolute path to the post's `.md` file
+	 */
+	struct function loadOne( required string docsDir, required string filePath ) {
+		return loadFile( arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/blog/posts", arguments.filePath )
+	}
+
+	/**
+	 * Reads one post `.md` file, splits its frontmatter from its body, and
+	 * validates/derives its `date` and `slug`.
+	 *
+	 * @postsDir Absolute path to `docs/blog/posts/`
+	 * @filePath Absolute path to the post's own .md file, at any subfolder depth under postsDir
+	 */
+	private struct function loadFile( required string postsDir, required string filePath ) {
+		// The file's own path relative to postsDir, subfolder segments
+		// (if any) included - e.g. "hello-world.md", or "2026/hello-world.md"
+		// when authored under a subfolder. PathRelativizer.bx, not a raw
+		// reReplace(filePath, postsDir, ...) - postsDir is an absolute path,
+		// and on Windows that's backslash-separated, which reReplace() would
+		// compile as a regex *pattern* rather than treat as literal text.
+		var relativeToPostsDir = variables.pathRelativizer.relativeTo( arguments.postsDir, arguments.filePath )
+		var fileName = getFileFromPath( arguments.filePath ).reReplaceNoCase( "\.md$", "" )
+		var parsed = variables.frontmatterParser.parse( fileRead( arguments.filePath ) )
+		var fm = parsed.frontmatter
+
+		var date = trim( fm.date ?: "" )
+		if ( !len( date ) || !isDate( date ) ) {
+			throw(
+				type    = "BxSites.InvalidBlogPost",
+				message = "blog/posts/#relativeToPostsDir# is missing a required, valid frontmatter [date] (got [#date#])"
+			)
+		}
+
+		var slug = len( trim( fm.slug ?: "" ) ) ? slugify( fm.slug ) : slugify( fileName )
+
+		return {
+			relativePath : "blog/posts/" & relativeToPostsDir,
+			sourcePath   : arguments.filePath,
+			slug         : slug,
+			urlPath      : "blog/" & slug & "/index.html",
+			title        : len( trim( fm.title ?: "" ) ) ? fm.title : titleFromFileName( fileName ),
+			description  : trim( fm.description ?: "" ),
+			hidden       : false,
+			showToc      : variables.frontmatterParser.toBoolean( fm.toc ?: "", true ),
+			tags         : toStringArray( fm.tags ?: "" ),
+			// See DocsLoader.bx's own loadFile() docblock comment - the raw
+			// frontmatter struct, reachable from markdown as
+			// `{{ page.frontmatter.<key> }}` for a custom post field
+			// (`series: "Getting Started"`, say) beyond the named ones here.
+			frontmatter  : fm,
+			// See DocsLoader.bx's own loadFile() - always present, empty until
+			// CourseBuilder.assignCourseContext() (BXSITES-55).
+			course       : variables.courseContext.empty(),
+			// See DocsLoader.bx's own loadFile(): the heading list, empty until
+			// BuildPipeline.assignTableOfContents() fills it (BXSITES-57).
+			toc          : [],
+			icon         : trim( fm.icon ?: "" ),
+			summary      : trim( fm.summary ?: "" ),
+			ogImage      : trim( fm.ogImage ?: "" ),
+			// See DocsLoader.bx's own loadFile() - explicit theme body-template
+			// override, e.g. `layout: press-release`, wins over BuildPipeline.bx's
+			// own `bodyHint = "blog-page"` for this post (ThemeRenderer.renderPage()'s
+			// own docblock covers the full resolution chain).
+			layout       : trim( fm.layout ?: "" ),
+			body         : parsed.body,
+			date         : date,
+			authors      : toStringArray( fm.authors ?: "" ),
+			categories   : toStringArray( fm.categories ?: "" ),
+			draft        : variables.frontmatterParser.toBoolean( fm.draft ?: "", false ),
+			image        : trim( fm.image ?: "" )
+		}
+	}
+
+	/**
+	 * Normalizes a frontmatter value that's meant to be a list - an inline/
+	 * block YAML-style list parses as a real array already
+	 * (FrontmatterParser.bx); a single bare scalar (`authors: lmajano`) is
+	 * wrapped into a one-item array instead of being rejected, since both
+	 * are natural ways to write a single value in frontmatter.
+	 *
+	 * @value The raw frontmatter value (array, string, or absent)
+	 */
+	private array function toStringArray( required any value ) {
+		if ( isArray( arguments.value ) ) {
+			return arguments.value
+		}
+		return isSimpleValue( arguments.value ) && len( trim( arguments.value ) ) ? [ arguments.value ] : []
+	}
+
+	/**
+	 * Derives a fallback title from a post's filename when frontmatter has
+	 * none, same convention as DocsLoader.bx's own titleFromFileName().
+	 *
+	 * @fileName The post's own filename, without its `.md` extension
+	 */
+	private string function titleFromFileName( required string fileName ) {
+		return arguments.fileName
+			.reReplace( "[-_]", " ", "all" )
+			.reReplace( "\b(\w)", "\U\1", "all" )
+	}
+
+	/**
+	 * Slugs a title/filename/explicit frontmatter `slug` into a URL-safe
+	 * path segment - lowercase, non-alphanumeric runs collapsed to a single
+	 * hyphen, no leading/trailing hyphen.
+	 *
+	 * @value The raw text to slug
+	 */
+	private string function slugify( required string value ) {
+		return lCase( trim( arguments.value ) ).reReplace( "[^a-z0-9]+", "-", "all" ).reReplace( "(^-|-$)", "", "all" )
+	}
+
+	/**
+	 * Fails fast when two posts resolve to the same slug (and therefore the
+	 * same `blog/<slug>/` output URL) - one would otherwise silently
+	 * overwrite the other's built page.
+	 *
+	 * @posts Every loaded (post-draft-filter) post struct
+	 */
+	private void function assertUniqueSlugs( required array posts ) {
+		var seen = {}
+		for ( var post in arguments.posts ) {
+			var key = lCase( post.slug )
+			if ( seen.keyExists( key ) ) {
+				throw(
+					type    = "BxSites.DuplicateBlogSlug",
+					message = "Two blog posts resolve to the same slug [#post.slug#] - #seen[ key ]# and #post.relativePath#. Set an explicit frontmatter [slug] on one of them."
+				)
+			}
+			seen[ key ] = post.relativePath
+		}
+	}
+
+}

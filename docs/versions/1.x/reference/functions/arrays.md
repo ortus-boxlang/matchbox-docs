@@ -6,7 +6,7 @@ icon: phosphor-duotone:brackets-square
 order: 3
 ---
 
-Array functions and array member functions. 72 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Array functions and array member functions. 93 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -22,12 +22,12 @@ Array functions and array member functions. 72 entries. This page is generated f
 | `arrayEach` | `arrayEach( ... )`, `array.each( ... )` | always | Calls the callback for each element. |
 | `arrayEvery` | `arrayEvery( ... )`, `array.every( ... )` | always | Returns true when the callback is true for every element. |
 | `arrayFilter` | `arrayFilter( ... )`, `array.filter( ... )` | always | Returns the elements for which the callback returns true. |
-| `arrayFind` | `arrayFind( array, value )` | always | Returns the 1-based index of the first match, or 0. |
+| `arrayFind` | `arrayFind( array, value )`, `array.findindex( value )` | always | Returns the 1-based index of the first match, or 0. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFindAll` | `arrayFindAll( array, value )`, `array.findAll( value )` | always | Returns the indexes of all matches. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFindAllNoCase` | `arrayFindAllNoCase( array, value )`, `array.findAllNoCase( value )` | always | Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFindFirst` | `arrayFindFirst( array, callback, defaultValue )`, `array.findFirst( callback, defaultValue )` | always | Returns the first element for which the callback returns true. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFindNoCase` | `arrayFindNoCase( array, value )`, `array.findNoCase( value )` | always | Like arrayFind, ignoring case. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
-| `arrayFirst` | `arrayFirst( array, defaultValue = null )`, `array.first( defaultValue = null )` | always | Returns the first element. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
+| `arrayFirst` | `arrayFirst( array, defaultValue = null )`, `array.first( defaultValue = null )`, `array.getfirst( defaultValue = null )` | always | Returns the first element. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFlatMap` | `arrayFlatMap( array, callback )`, `array.flatMap( callback )` | always | Maps each element to an array and concatenates the results. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayFlatten` | `arrayFlatten( array, depth = -1 )`, `array.flatten( depth = -1 )` | always | Flattens nested arrays. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayGetMetadata` | `arrayGetMetadata( array )`, `array.getMetadata()` | always | Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
@@ -36,7 +36,7 @@ Array functions and array member functions. 72 entries. This page is generated f
 | `arrayInsertAt` | `arrayInsertAt( ... )`, `array.insertAt( ... )` | always | Inserts a value at an index in place. |
 | `arrayIsEmpty` | `arrayIsEmpty( ... )` | always | Returns true when the array has no elements. |
 | `arrayIsSynchronized` | `arrayIsSynchronized( ... )` | always |  |
-| `arrayLast` | `arrayLast( array, defaultValue = null )`, `array.last( defaultValue = null )` | always | Returns the last element. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
+| `arrayLast` | `arrayLast( array, defaultValue = null )`, `array.getlast( defaultValue = null )`, `array.last( defaultValue = null )` | always | Returns the last element. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayLen` | `arrayLen( ... )` | always | Returns the number of elements in an array. |
 | `arrayMap` | `arrayMap( ... )`, `array.map( ... )` | always | Returns a new array of the callback results. |
 | `arrayMax` | `arrayMax( array )`, `array.max()` | always | Returns the largest element. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
@@ -68,17 +68,38 @@ Array functions and array member functions. 72 entries. This page is generated f
 | `arrayUnique` | `arrayUnique( array )`, `array.unique()` | always | Returns the distinct values, keeping the first occurrence of each. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayUnshift` | `arrayUnshift( array, value )`, `array.unshift( value )` | always | Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arrayZip` | `arrayZip( array1, array2, callback )`, `array.zip( array2, callback )` | always | Combines two arrays element by element into pairs. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
+| `array.add` | `array.add( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.addAll` | `array.addAll( ... )` | always | Appends all values of another array in place. Handled inside the VM; there is no global function with this name. |
+| `array.addFirst` | `array.addFirst( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.addLast` | `array.addLast( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.append` | `array.append( ... )` | always | Appends a value in place and returns the array, so calls can be chained. |
 | `array.clear` | `array.clear( ... )` | always | Removes all elements in place. |
+| `array.containsAll` | `array.containsAll( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.delete` | `array.delete( ... )` | always | Removes the element equal to the value (not the element at that index) and returns the array. |
 | `array.each` | `array.each( ... )` | always |  |
 | `array.every` | `array.every( ... )` | always |  |
 | `array.filter` | `array.filter( ... )` | always |  |
 | `array.find` | `array.find( ... )` | always | With a callback, returns the first element for which it returns true (the element itself, not its index). |
+| `array.get` | `array.get( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.getAt` | `array.getAt( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.getboxtypename` | `array.getboxtypename( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.indexOf` | `array.indexOf( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.isEmpty` | `array.isEmpty( ... )` | always | Returns true when the array has no elements. |
 | `array.isSynchronized` | `array.isSynchronized( ... )` | always |  |
+| `array.lastIndexOf` | `array.lastIndexOf( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.map` | `array.map( ... )` | always |  |
 | `array.none` | `array.none( ... )` | always |  |
 | `array.reduce` | `array.reduce( ... )` | always |  |
+| `array.remove` | `array.remove( ... )` | always | Removes the element equal to the value (not the element at that index) and returns the array. Handled inside the VM; there is no global function with this name. |
+| `array.removeAll` | `array.removeAll( ... )` | always | Removes every element that appears in the other array. Handled inside the VM; there is no global function with this name. |
+| `array.removeAt` | `array.removeAt( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.removeDuplicates` | `array.removeDuplicates( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.removeFirst` | `array.removeFirst( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.removeIf` | `array.removeIf( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.removeLast` | `array.removeLast( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.retainAll` | `array.retainAll( ... )` | always | Keeps only the elements that also appear in the other array. Handled inside the VM; there is no global function with this name. |
+| `array.reversed` | `array.reversed( ... )` | always | Handled inside the VM; there is no global function with this name. |
+| `array.setAt` | `array.setAt( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.some` | `array.some( ... )` | always |  |
+| `array.subList` | `array.subList( ... )` | always | Handled inside the VM; there is no global function with this name. |
 | `array.toList` | `array.toList( ... )` | always | Joins the elements into a comma-separated string. |

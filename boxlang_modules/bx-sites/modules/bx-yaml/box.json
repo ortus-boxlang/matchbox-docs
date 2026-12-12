@@ -1,0 +1,69 @@
+{
+  "name" : "BoxLang YAML",
+  "version" : "1.2.0+4",
+  "location" : "https://downloads.ortussolutions.com/ortussolutions/boxlang-modules/bx-yaml/1.2.0/bx-yaml-1.2.0.zip",
+  "author" : "Ortus Solutions",
+  "homepage" : "https://github.com/ortus-boxlang/bx-yaml",
+  "documentation" : "https://github.com/ortus-boxlang/bx-yaml",
+  "repository" : {
+    "type" : "git",
+    "URL" : "https://github.com/ortus-boxlang/bx-yaml"
+  },
+  "bugs" : "https://github.com/ortus-boxlang/bx-yaml/issues",
+  "slug" : "bx-yaml",
+  "shortDescription" : "Module template for BoxLang modules",
+  "type" : "boxlang-modules",
+  "keywords" : [ "boxlang" ],
+  "boxlang" : {
+    "minimumVersion" : "1.0.0",
+    "moduleName" : "yaml"
+  },
+  "private" : false,
+  "license" : [ {
+    "type" : "Apache-2.0",
+    "URL" : "https://www.apache.org/licenses/LICENSE-2.0"
+  } ],
+  "devDependencies" : {
+    "commandbox-cfformat" : "*",
+    "commandbox-docbox" : "*",
+    "commandbox-dotenv" : "*",
+    "commandbox-cfconfig" : "*",
+    "testbox" : "*"
+  },
+  "ignore" : [ "**/.*", "settings.gradle", "gradlew.bat", "gradlew", "build.gradle", "/src/**", "gradle/**" ],
+  "scripts" : { },
+  "matchbox" : {
+    "artifacts" : {
+      "x86_64-unknown-linux-gnu" : {
+        "path" : "native/x86_64-unknown-linux-gnu/libbx_yaml_native.so",
+        "sha256" : "601763dd36182c47d18cf3d81bce1f06f66081cd96633a492a48e5301da1f2c8",
+        "abi" : 1
+      },
+      "aarch64-unknown-linux-gnu" : {
+        "path" : "native/aarch64-unknown-linux-gnu/libbx_yaml_native.so",
+        "sha256" : "350d23e849af8774778360c501602201287f6b07d858c831b4d7a778f6116e9b",
+        "abi" : 1
+      },
+      "x86_64-apple-darwin" : {
+        "path" : "native/x86_64-apple-darwin/libbx_yaml_native.dylib",
+        "sha256" : "461e89271a9004a519fe2a2c550f166c5481c199f0288c264ec35b2c8e4da3d4",
+        "abi" : 1
+      },
+      "aarch64-apple-darwin" : {
+        "path" : "native/aarch64-apple-darwin/libbx_yaml_native.dylib",
+        "sha256" : "5c10e3b0793429656606a08bde301f04406276a64cf7e80e1bba5d063f394b9f",
+        "abi" : 1
+      },
+      "x86_64-pc-windows-msvc" : {
+        "path" : "native/x86_64-pc-windows-msvc/bx_yaml_native.dll",
+        "sha256" : "1a9c4fa3379906dae45fb36622d02bfcc159738aeef6b5e6da84d12c74badda2",
+        "abi" : 1
+      },
+      "aarch64-pc-windows-msvc" : {
+        "path" : "native/aarch64-pc-windows-msvc/bx_yaml_native.dll",
+        "sha256" : "aa50c4fd03b5473cfb9f8dc757a9fc1fb3186c22cfeb763e27c74d19993c884f",
+        "abi" : 1
+      }
+    }
+  }
+}

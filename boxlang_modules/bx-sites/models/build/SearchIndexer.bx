@@ -1,0 +1,101 @@
+/**
+ * Builds the static search index (module spec section 5, step 5; section 7 -
+ * "fully static, client-side, the same approach mkdocs uses by default"). This
+ * class only builds the JSON payload; BuildPipeline decides whether to call
+ * it at all (bxsites.json's `search` flag) and where to write the result.
+ */
+class {
+
+	variables.entryCache = new "models.build.BuildCache@bxsites"()
+
+	/**
+	 * Rendered-HTML -> plain-text extraction (heading/body stripping),
+	 * shared with McpIndexer.bx - see PageTextExtractor.bx's own docblock.
+	 */
+	variables.textExtractor = new "models.build.PageTextExtractor@bxsites"()
+
+	/**
+	 * Hidden pages are excluded, matching NavBuilder's own treatment of them
+	 * - a page that isn't linked from the nav shouldn't be searchable either.
+	 *
+	 * @pages Array of page structs with an added `contentHtml` key (BuildPipeline sets this before calling)
+	 *
+	 * @return Array of { title, url, headings, body, tags } - the mkdocs-style search index entries (module spec section 5, step 5)
+	 */
+	array function build( required array pages ) {
+		return arguments.pages
+			.filter( page => !page.hidden )
+			.map( page => buildEntry( page ) )
+	}
+
+	/**
+	 * Builds one page's own search-index entry, reusing a cached entry
+	 * (keyed by the page's own `sourcePath` + last-modified time) rather
+	 * than re-extracting headings/stripping tags when that source file
+	 * hasn't changed since the last time this same SearchIndexer instance
+	 * built an entry for it - a plain one-shot `bxSites build`/`search-index`
+	 * CLI run constructs a fresh SearchIndexer (and so a fresh, empty
+	 * cache) every time, so this only actually saves work across
+	 * DevServer.bx's own repeated in-process rebuild() calls, the same
+	 * shape BuildPipeline.bx's own page-content cache already uses.
+	 *
+	 * @page A page struct with `contentHtml`/`sourcePath` already set
+	 */
+	private struct function buildEntry( required struct page ) {
+		var sourcePath = arguments.page.sourcePath ?: ""
+		var mtime = len( sourcePath ) ? createObject( "java", "java.io.File" ).init( sourcePath ).lastModified() : 0
+		var cached = len( sourcePath ) ? variables.entryCache.get( sourcePath, mtime ) : {}
+		if ( !cached.isEmpty() ) {
+			return cached
+		}
+
+		var crumbs = arguments.page.breadcrumbs ?: []
+		// Drop the page's own trailing crumb - only its ancestors are useful
+		// for grouping/breadcrumb display, the title field already covers the
+		// page itself.
+		var ancestorTitles = crumbs
+			.slice( 1, max( crumbs.len() - 1, 0 ) )
+			.map( crumb => crumb.title )
+
+		var entry = {
+			title      : arguments.page.title,
+			url        : arguments.page.urlPath,
+			headings   : variables.textExtractor.extractHeadings( arguments.page.contentHtml ),
+			body       : truncate( variables.textExtractor.stripTags( arguments.page.contentHtml ), 400 ),
+			tags       : arguments.page.tags ?: [],
+			section    : ancestorTitles.len() ? ancestorTitles[ 1 ] : "",
+			breadcrumb : ancestorTitles
+		}
+
+		if ( len( sourcePath ) ) {
+			variables.entryCache.set( sourcePath, mtime, entry )
+		}
+
+		return entry
+	}
+
+	/**
+	 * Discards every cached entry - BuildPipeline.bx's own clearDevCache()
+	 * calls this alongside its own page-content cache's clear(), for a
+	 * change a per-page mtime check can't detect (bxsites.json, a theme
+	 * override, a plugin).
+	 */
+	void function clearCache() {
+		variables.entryCache.clear()
+	}
+
+	/**
+	 * Cuts `text` to `maxLength`, appending an ellipsis when it was
+	 * actually truncated.
+	 *
+	 * @text Plain text to truncate
+	 * @maxLength Maximum length before truncating with an ellipsis
+	 */
+	private string function truncate( required string text, required numeric maxLength ) {
+		if ( len( arguments.text ) <= arguments.maxLength ) {
+			return arguments.text
+		}
+		return left( arguments.text, arguments.maxLength ) & "…"
+	}
+
+}

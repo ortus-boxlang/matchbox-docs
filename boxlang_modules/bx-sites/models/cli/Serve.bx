@@ -1,0 +1,53 @@
+/**
+ * `serve` CLI verb - builds the project, serves `site/` locally, and
+ * watches for changes with live reload (module spec section 2), reacting
+ * to a change via BoxLang's own native `watcherNew()`/`schedulerNew()`
+ * rather than polling. Runs in the foreground until interrupted (Ctrl+C) -
+ * see DevServer.bx for the actual server/watch/rebuild logic this only
+ * drives.
+ */
+class {
+
+	/**
+	 * Dispatches the `serve` verb to DevServer.start(), blocking until
+	 * interrupted.
+	 *
+	 * @options { projectRoot (required, absolute path), port (default 8080), host (default 127.0.0.1) }
+	 */
+	struct function run( struct options = {} ) {
+		var projectRoot = trim( arguments.options.projectRoot ?: "" )
+		if ( !len( projectRoot ) ) {
+			throw( type = "BxSites.MissingProjectRoot", message = "`serve` requires a project root" )
+		}
+
+		var port = isNumeric( arguments.options.port ?: "" ) ? val( arguments.options.port ) : 8080
+		var host = len( trim( arguments.options.host ?: "" ) ) ? arguments.options.host : "127.0.0.1"
+
+		// The banner comes before any other output (terminal only; BXSITES_BANNER=off hides it)
+		new "models.cli.Banner@bxsites"().show( "dev server with live reload" )
+
+		var devServer = new "models.build.DevServer@bxsites"()
+		devServer.setVerbose( arguments.options.verbose ?: false )
+		var started = devServer.start( projectRoot, port, host )
+		devServer.startWatching()
+
+		println( "Serving #projectRoot# at #started.url# (Ctrl+C to stop)" )
+		println( "Watching for changes in docs, configuration, and theme files..." )
+
+		// Single-key commands (r rebuild, o open, q quit, ...), only when stdin is a terminal.
+		var keys = new "models.cli.ServeKeys@bxsites"( devServer, started.url )
+		keys.start()
+
+		try {
+			while ( !keys.quitRequested() ) {
+				sleep( 200 )
+			}
+		} finally {
+			keys.stop()
+			devServer.stop()
+		}
+
+		return { exitCode : 0, message : "" }
+	}
+
+}

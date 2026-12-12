@@ -1,0 +1,190 @@
+/**
+ * Backs the `page:new` CLI verb - scaffolds a single `docs/<path>.md` page
+ * with an optional frontmatter block, at whatever nested location its own
+ * path implies (folder nesting = nav nesting, module spec section 3/5) -
+ * parent folders are created as needed, no separate nav config to touch.
+ */
+class {
+
+	/**
+	 * @docsDir Absolute path to the project's docs/ directory
+	 * @path Path of the new page, e.g. "guides/my-new-guide.md" - must end in .md. Normally docs/-relative, but see normalizePagePath(): an absolute path inside the docs folder (Windows `C:\...` or POSIX `/...`), a backslash-rooted `\guides\x.md`, and a project-relative `docs/guides/x.md` are all accepted too
+	 * @title Frontmatter `title` - omitted entirely when blank, same as any hand-written page (DocsLoader.bx falls back to a filename-derived title)
+	 * @description Frontmatter `description`
+	 * @icon Frontmatter `icon`
+	 * @tags Comma-separated frontmatter `tags`
+	 * @order Frontmatter `order` (a whole number) - blank leaves it unset (falls back to the default sort-last behavior)
+	 *
+	 * @return { path } - absolute path to the new page file
+	 */
+	struct function scaffold(
+		required string docsDir,
+		required string path,
+		string title = "",
+		string description = "",
+		string icon = "",
+		string tags = "",
+		string order = ""
+	) {
+		var trimmedPath = normalizePagePath( arguments.docsDir, arguments.path )
+		if ( !len( trimmedPath ) ) {
+			throw( type = "BxSites.MissingPagePath", message = "`page:new` requires --path=<relative path>.md" )
+		}
+		if ( !trimmedPath.reFindNoCase( "\.md$" ) ) {
+			throw( type = "BxSites.InvalidPagePath", message = "--path must end in .md (got [#trimmedPath#])" )
+		}
+
+		var trimmedDocsDir = arguments.docsDir.reReplace( "[\\\/]+$", "" )
+		var fullPath = trimmedDocsDir & "/" & trimmedPath
+
+		if ( fileExists( fullPath ) ) {
+			throw( type = "BxSites.PageAlreadyExists", message = "A page already exists at [#fullPath#]" )
+		}
+
+		// The folder is taken from the (already forward-slash normalized) page path
+		// itself rather than getDirectoryFromPath(), so a path that mixed `/` and `\`
+		// can never leave a missing parent folder behind.
+		var pageDir = fullPath.reReplace( "/[^/]*$", "" )
+		if ( !directoryExists( pageDir ) ) {
+			directoryCreate( pageDir, true, true )
+		}
+		if ( !directoryExists( pageDir ) ) {
+			throw( type = "BxSites.PageFolderNotCreated", message = "Could not create the folder [#pageDir#] for the new page" )
+		}
+
+		var frontmatterLines = []
+		if ( len( trim( arguments.title ) ) ) {
+			frontmatterLines.append( "title: " & trim( arguments.title ) )
+		}
+		if ( len( trim( arguments.description ) ) ) {
+			frontmatterLines.append( "description: " & trim( arguments.description ) )
+		}
+		if ( len( trim( arguments.icon ) ) ) {
+			frontmatterLines.append( "icon: " & trim( arguments.icon ) )
+		}
+		if ( isNumeric( trim( arguments.order ) ) ) {
+			frontmatterLines.append( "order: " & trim( arguments.order ) )
+		}
+		if ( len( trim( arguments.tags ) ) ) {
+			frontmatterLines.append( "tags: [" & normalizeList( arguments.tags ) & "]" )
+		}
+
+		var lines = []
+		if ( frontmatterLines.len() ) {
+			lines.append( "---" )
+			lines.addAll( frontmatterLines )
+			lines.append( "---" )
+			lines.append( "" )
+		}
+		lines.append( "## " & ( len( trim( arguments.title ) ) ? trim( arguments.title ) : titleFromFileName( trimmedPath ) ) )
+		lines.append( "" )
+		lines.append( "Write your content here." )
+		lines.append( "" )
+
+		fileWrite( fullPath, lines.toList( char( 10 ) ) )
+
+		return { path : fullPath }
+	}
+
+	/**
+	 * Turns whatever `--path` the user typed into a clean docs/-relative path
+	 * with forward slashes, or throws when it can't be placed inside the docs
+	 * folder. Separators are normalized first, so `\` and `/` behave the same.
+	 *
+	 *   - `guides/x.md`                          -> unchanged
+	 *   - `\includes\x.md` (backslash-rooted)    -> `includes/x.md`: a rooted path with no drive is how a
+	 *                                              Windows user writes "from the docs root" (BXSITES-48)
+	 *   - `C:\site\docs\includes\x.md`          -> `includes/x.md` when it is inside the docs folder (any
+	 *                                              drive-letter case); `--path must be inside` error when not
+	 *   - `/home/me/site/docs/x.md`              -> `x.md` when inside the docs folder; an error when not -
+	 *                                              a leading `/` is a real absolute path on Linux and macOS,
+	 *                                              never silently treated as docs-relative
+	 *   - `docs/guides/x.md` (project-relative)  -> `guides/x.md`, unless the docs folder really has a
+	 *                                              subfolder with that name
+	 *   - any `..` segment                       -> error, so a page can never be written outside docs/
+	 *
+	 * @docsDir Absolute path to the project's docs/ (or src/) directory
+	 * @path The raw `--path` value
+	 *
+	 * @return The normalized docs/-relative path ("" when nothing was given)
+	 */
+	private string function normalizePagePath( required string docsDir, required string path ) {
+		var raw = trim( arguments.path )
+		if ( !len( raw ) ) {
+			return ""
+		}
+
+		// A backslash-rooted path (`\includes\x.md`, not a `\\server` UNC share) is docs-relative.
+		var backslashRooted = raw.startsWith( "\" ) && !raw.startsWith( "\\" )
+
+		var docs = arguments.docsDir.replace( "\", "/", "all" ).reReplace( "/+$", "" )
+		var path = raw.replace( "\", "/", "all" ).reReplace( "/{2,}", "/", "all" )
+
+		// Windows paths (a drive letter) compare without regard to case.
+		var windowsDocs = docs.reFind( "^[A-Za-z]:" ) > 0
+		var comparablePath = windowsDocs ? lCase( path ) : path
+		var comparableDocs = windowsDocs ? lCase( docs ) : docs
+
+		var relative = ""
+		if ( comparablePath.startsWith( comparableDocs & "/" ) ) {
+			relative = path.mid( len( docs ) + 2, len( path ) )
+		} else if ( path.reFind( "^[A-Za-z]:/" ) || ( path.startsWith( "/" ) && !backslashRooted ) ) {
+			throw(
+				type    = "BxSites.InvalidPagePath",
+				message = "--path must be inside the docs folder [#arguments.docsDir#] (got [#raw#]). Use a path relative to it, e.g. guides/my-page.md"
+			)
+		} else {
+			relative = path.reReplace( "^/+", "" )
+		}
+
+		// `docs/guides/x.md`, relative to the project root: drop the leading folder name
+		// unless the docs folder truly contains a subfolder called that.
+		var docsFolderName = docs.listLast( "/" )
+		if (
+			len( docsFolderName )
+			&& lCase( relative ).startsWith( lCase( docsFolderName ) & "/" )
+			&& len( relative ) > len( docsFolderName ) + 1
+			&& !directoryExists( arguments.docsDir.reReplace( "[\\\/]+$", "" ) & "/" & docsFolderName )
+		) {
+			relative = relative.mid( len( docsFolderName ) + 2, len( relative ) )
+		}
+
+		for ( var segment in listToArray( relative, "/" ) ) {
+			if ( segment == ".." ) {
+				throw(
+					type    = "BxSites.InvalidPagePath",
+					message = "--path cannot contain '..' (got [#raw#]) - a page must stay inside the docs folder"
+				)
+			}
+		}
+
+		return relative
+	}
+
+	/**
+	 * Mirrors DocsLoader.bx's own titleFromFileName() exactly - only used
+	 * for the page's own opening `# Heading`, never written into
+	 * frontmatter (an explicit --title is; a derived one is left for
+	 * DocsLoader to compute the same way at build time).
+	 *
+	 * @relativePath A docs/-relative .md path
+	 */
+	private string function titleFromFileName( required string relativePath ) {
+		var segments = listToArray( arguments.relativePath, "/" )
+		var baseName = segments[ segments.len() ].reReplaceNoCase( "\.md$", "" )
+		return baseName
+			.reReplace( "[-_]", " ", "all" )
+			.reReplace( "\b(\w)", "\U\1", "all" )
+	}
+
+	/**
+	 * @list A comma-separated CLI option value
+	 */
+	private string function normalizeList( required string list ) {
+		return listToArray( arguments.list )
+			.map( item => trim( item ) )
+			.filter( item => len( item ) )
+			.toList( ", " )
+	}
+
+}

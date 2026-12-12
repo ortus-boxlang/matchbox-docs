@@ -1,0 +1,271 @@
+/**
+ * Scaffolds a new bx-sites project skeleton - the `new` CLI verb's real
+	 * implementation: a selected source folder with a starter `index.md`, and a site
+ * config defaulted to the requested (or bootstrap) theme (module spec
+ * sections 3, 4 and 6). `bxsites.yaml` is the default/preferred format;
+ * `format: "toml"` or `format: "json"` scaffolds the matching config file,
+ * for a project that
+ * wants to stay on it - both are fully supported by ConfigLoader.bx.
+ */
+class {
+
+	/**
+	 * Every file name ConfigLoader.bx accepts as a project's site config, in its own lookup order.
+	 */
+	variables.configFileNames = [ "bxsites.yaml", "bxsites.yml", "bxsites.toml", "bxsites.json" ]
+
+	/**
+	 * Finds the site config an existing project already has.
+	 *
+	 * @targetDir Absolute path to the project directory (trailing separators are ignored)
+	 *
+	 * @return The config's file name (e.g. "bxsites.yaml"), or "" when the folder has none
+	 */
+	string function findExistingConfig( required string targetDir ) {
+		var dir = arguments.targetDir.reReplace( "[\\\/]+$", "" )
+		for ( var configName in variables.configFileNames ) {
+			if ( fileExists( dir & "/" & configName ) ) {
+				return configName
+			}
+		}
+		return ""
+	}
+
+	/**
+	 * Writes a starter site config and `docs/index.md` for the `new` verb.
+	 *
+	 * @targetDir Absolute path to the new project directory (created if missing; refuses to run if it already contains a bxsites.yaml/.yml/.toml/.json, unless `overwrite` is true)
+	 * @name The site name written into the config
+	 * @theme The built-in theme name to default the project to
+	 * @description Optional site description
+	 * @format `"yaml"` (default), `"toml"`, or `"json"` - which config format to scaffold
+	 * @source `"docs"` (default) or `"src"` - the content source folder to scaffold
+	 * @force true to also replace an existing `functions.bxs` with the starter one. Without it that file is kept, because unlike the config it is code the author has written; `New.bx` passes `--force` here and nothing else.
+	 * @overwrite true to replace an existing project's config and starter `index.md` instead of refusing - the old config file is deleted first (whichever format it was in) so switching formats never leaves two configs behind. Nothing else is touched: other pages, `theme/`, assets and plugins stay as they are. The caller is responsible for confirming with the user first (New.bx).
+	 *
+	 * @return { projectRoot, configPath, indexPath, functionsPath, functionsKept (true when an existing functions.bxs was left alone) }
+	 */
+	struct function scaffold(
+		required string targetDir,
+		required string name,
+		required string theme,
+		string description = "",
+		string format = "yaml",
+		string source = "docs",
+		boolean overwrite = false,
+		boolean force = false
+	) {
+		var configFormat = lCase( trim( arguments.format ) )
+		if ( !listFindNoCase( "yaml,toml,json", configFormat ) ) {
+			throw(
+				type    = "BxSites.InvalidFormat",
+				message = "Unknown config format [#arguments.format#] - must be one of: yaml, toml, json"
+			)
+		}
+
+		var dir = arguments.targetDir.reReplace( "[\\\/]+$", "" )
+		var sourceDir = lCase( trim( arguments.source ) )
+		if ( ![ "docs", "src" ].contains( sourceDir ) ) {
+			throw(
+				type    = "BxSites.InvalidSource",
+				message = "Unknown source folder [#sourceDir#] - must be one of: docs, src"
+			)
+		}
+
+		var existingConfig = findExistingConfig( dir )
+		if ( len( existingConfig ) ) {
+			if ( !arguments.overwrite ) {
+				throw(
+					type    = "BxSites.ProjectAlreadyExists",
+					message = "[#dir#] already contains a #existingConfig# - refusing to overwrite an existing project"
+				)
+			}
+			// Every config format is removed, not just the one found, so a yaml -> toml
+			// replace can't leave two configs that ConfigLoader would then disagree on.
+			for ( var configName in variables.configFileNames ) {
+				if ( fileExists( dir & "/" & configName ) ) {
+					fileDelete( dir & "/" & configName )
+				}
+			}
+		}
+
+		var configPath = dir & "/bxsites." & configFormat
+
+		directoryCreate( path = dir, createPath = true, ignoreExists = true )
+		directoryCreate( path = dir & "/" & sourceDir, createPath = true, ignoreExists = true )
+		directoryCreate( path = dir & "/" & sourceDir & "/assets", createPath = true, ignoreExists = true )
+		new "models.build.IncludesFolder@bxsites"().ensure( dir & "/" & sourceDir )
+
+		var functionsPath = dir & "/" & sourceDir & "/functions.bxs"
+		var functionsKept = fileExists( functionsPath ) && !arguments.force
+		if ( !functionsKept ) {
+			fileWrite( functionsPath, fileRead( starterFunctionsPath() ) )
+		}
+
+		var indexPath = dir & "/" & sourceDir & "/index.md"
+		fileWrite( indexPath, renderIndexMd( arguments.name, sourceDir ) )
+
+		var configSource = configFormat == "yaml"
+			? renderConfigYaml( arguments.name, arguments.theme, arguments.description, sourceDir )
+			: ( configFormat == "toml"
+				? renderConfigToml( arguments.name, arguments.theme, arguments.description, sourceDir )
+				: renderConfigJson( arguments.name, arguments.theme, arguments.description, sourceDir ) )
+		fileWrite( configPath, configSource )
+
+		return {
+			projectRoot   : dir,
+			configPath    : configPath,
+			indexPath     : indexPath,
+			functionsPath : functionsPath,
+			functionsKept : functionsKept
+		}
+	}
+
+	/**
+	 * @return Absolute path to the module's own starter `functions.bxs` (resources/scaffold/) - one real file that is copied, so the `##` colour escapes inside it stay exactly as written
+	 */
+	private string function starterFunctionsPath() {
+		return getDirectoryFromPath( getCurrentTemplatePath() ).reReplace( "[\\\/]models[\\\/]build[\\\/]?$", "" ) & "/resources/scaffold/functions.bxs"
+	}
+
+	/**
+	 * Renders a starter `bxsites.yaml`, quoting `name`/`description` so
+	 * special characters in either can't break the generated YAML.
+	 *
+	 * @name The site name
+	 * @theme The default theme name
+	 * @description The site description
+	 * @source The scaffolded content source folder - written explicitly so the project is never ambiguous (SourceDirResolver.bx's own docblock)
+	 *
+	 * @return The rendered bxsites.yaml source
+	 */
+	private string function renderConfigYaml( required string name, required string theme, required string description, required string source ) {
+		var lines = [
+			"name: #yamlScalar( arguments.name )#",
+			"description: #yamlScalar( arguments.description )#",
+			'baseURL: "/"',
+			"source: #yamlScalar( arguments.source )#",
+			"theme:",
+			"  name: #yamlScalar( arguments.theme )#",
+			"  options: {}",
+			"search: true",
+			"nav: []",
+			"markdown: {}",
+			""
+		]
+		return lines.toList( char( 10 ) )
+	}
+
+	/**
+	 * Renders a starter `bxsites.json`, escaping `name`/`description` so
+	 * quotes in either can't break the generated JSON.
+	 *
+	 * @name The site name
+	 * @theme The default theme name
+	 * @description The site description
+	 * @source The scaffolded content source folder - written explicitly so the project is never ambiguous (SourceDirResolver.bx's own docblock)
+	 *
+	 * @return The rendered bxsites.json source
+	 */
+	private string function renderConfigJson( required string name, required string theme, required string description, required string source ) {
+		var lines = [
+			"{",
+			'	"name": "#jsonEscape( arguments.name )#",',
+			'	"description": "#jsonEscape( arguments.description )#",',
+			'	"baseURL": "/",',
+			'	"source": "#jsonEscape( arguments.source )#",',
+			'	"theme": {',
+			'		"name": "#jsonEscape( arguments.theme )#",',
+			'		"options": {}',
+			"	},",
+			'	"search": true,',
+			'	"nav": [],',
+			'	"markdown": {}',
+			"}",
+			""
+		]
+		return lines.toList( char( 10 ) )
+	}
+
+	/**
+	 * Renders a starter `bxsites.toml`, escaping `name`/`description` so
+	 * quotes in either can't break the generated TOML.
+	 *
+	 * @name The site name
+	 * @theme The default theme name
+	 * @description The site description
+	 * @source The scaffolded content source folder - written explicitly so the project is never ambiguous (SourceDirResolver.bx's own docblock)
+	 *
+	 * @return The rendered bxsites.toml source
+	 */
+	private string function renderConfigToml( required string name, required string theme, required string description, required string source ) {
+		return tomlSerialize( {
+			name        : arguments.name,
+			description : arguments.description,
+			baseURL     : "/",
+			source      : arguments.source,
+			theme       : { name : arguments.theme, options : {} },
+			search      : true,
+			nav         : [],
+			markdown    : {}
+		} )
+	}
+
+	/**
+	 * Escapes a plain string for embedding as a JSON string value.
+	 *
+	 * @value The raw value to escape
+	 */
+	private string function jsonEscape( required string value ) {
+		return arguments.value
+			.replace( char( 92 ), char( 92 ) & char( 92 ), "all" )
+			.replace( '"', char( 92 ) & '"', "all" )
+			.replace( char( 10 ), char( 92 ) & "n", "all" )
+			.replace( char( 13 ), char( 92 ) & "r", "all" )
+			.replace( char( 9 ), char( 92 ) & "t", "all" )
+	}
+
+	/**
+	 * Renders a plain string as a double-quoted YAML scalar - always
+	 * quoted (regardless of content) so an empty/blank/special-looking
+	 * value (`""`, `no`, `1.0`, `null`, ...) round-trips as a plain string
+	 * rather than YAML's own implicit-typing rules reinterpreting it.
+	 *
+	 * @value The raw value to render
+	 */
+	private string function yamlScalar( required string value ) {
+		var escaped = arguments.value
+			.replace( char( 92 ), char( 92 ) & char( 92 ), "all" )
+			.replace( '"', char( 92 ) & '"', "all" )
+			.replace( char( 10 ), char( 92 ) & "n", "all" )
+			.replace( char( 13 ), char( 92 ) & "r", "all" )
+			.replace( char( 9 ), char( 92 ) & "t", "all" )
+		return '"#escaped#"'
+	}
+
+	/**
+	 * Renders a minimal starter source `index.md`.
+	 *
+	 * @name The site name, used as the starter page's H1
+	 * @source The selected content source folder
+	 *
+	 * @return The rendered docs/index.md source
+	 */
+	private string function renderIndexMd( required string name, required string source ) {
+		var lines = [
+			"---",
+			"title: Home",
+			"order: 1",
+			"---",
+			"",
+			"## #arguments.name#",
+			"",
+			"Welcome to your new documentation site. Edit this page at `#arguments.source#/index.md`,",
+			"and add more `.md` files under `#arguments.source#/` - folder and file nesting becomes",
+			"the site navigation automatically.",
+			""
+		]
+		return lines.toList( char( 10 ) )
+	}
+
+}
