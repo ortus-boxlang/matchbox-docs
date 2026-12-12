@@ -26,7 +26,7 @@ String, regular expression and StringBuilder functions. 81 entries. This page is
 | `kebabCase` | `kebabCase( ... )`, `string.kebabCase( ... )` | always | Converts text to kebab-case. |
 | `lcase` | `lcase( ... )`, `string.lcase( ... )`, `string.toLowerCase( ... )` | always | Converts a string to lower case. |
 | `left` | `left( ... )`, `string.left( ... )` | always | Returns the first n characters. |
-| `len` | `len( ... )`, `array.count( ... )`, `array.len( ... )`, `array.length( ... )`, `array.size( ... )`, `datetime.len( ... )`, `number.len( ... )`, `number.length( ... )`, `string.len( ... )`, `string.length( ... )`, `struct.count( ... )`, `struct.len( ... )` | always |  |
+| `len` | `len( ... )`, `array.count( ... )`, `array.len( ... )`, `array.length( ... )`, `array.size( ... )`, `datetime.len( ... )`, `number.len( ... )`, `number.length( ... )`, `string.len( ... )`, `string.length( ... )` | always |  |
 | `ljustify` | `ljustify( ... )`, `string.ljustify( ... )` | always | Pads on the right so the text is left-justified in the given width. |
 | `ltrim` | `ltrim( ... )`, `string.ltrim( ... )` | always | Removes leading whitespace. |
 | `mid` | `mid( ... )`, `string.mid( ... )` | always | Returns count characters starting at a 1-based position. |

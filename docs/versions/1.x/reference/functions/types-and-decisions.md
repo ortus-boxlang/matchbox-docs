@@ -12,7 +12,7 @@ Type checks, conversions and boolean formatting. 36 entries. This page is genera
 | --- | --- | --- | --- |
 | `booleanFormat` | `booleanFormat( ... )`, `boolean.booleanFormat( ... )`, `boolean.trueFalseFormat( ... )`, `number.booleanFormat( ... )`, `number.trueFalseFormat( ... )`, `string.booleanFormat( ... )`, `string.trueFalseFormat( ... )` | always | Converts a value to the string "true" or "false". |
 | `cast` | `cast( ... )` | always |  |
-| `duplicate` | `duplicate( ... )`, `array.duplicate( ... )`, `datetime.duplicate( ... )`, `struct.duplicate( ... )` | always | Returns a deep copy. |
+| `duplicate` | `duplicate( ... )`, `array.duplicate( ... )`, `datetime.duplicate( ... )` | always | Returns a deep copy. |
 | `getMetaData` | `getMetaData( ... )` | always |  |
 | `isArray` | `isArray( ... )` | always | Returns true for an array. |
 | `isBinary` | `isBinary( ... )` | always |  |
@@ -40,9 +40,9 @@ Type checks, conversions and boolean formatting. 36 entries. This page is genera
 | `isValid` | `isValid( ... )` | always | Validates a value against a type such as "email" or "integer". |
 | `nullValue` | `nullValue( ... )` | always |  |
 | `parseNumber` | `parseNumber( ... )` | always | Parses a numeric string. |
-| `toModifiable` | `toModifiable( ... )`, `array.toModifiable( ... )`, `struct.toModifiable( ... )` | always |  |
+| `toModifiable` | `toModifiable( ... )`, `array.toModifiable( ... )` | always |  |
 | `toNumeric` | `toNumeric( ... )` | always | Converts a value to a number. |
-| `toString` | `toString( ... )`, `string.toString( ... )`, `struct.toString( ... )` | always | Converts a value to a string. |
-| `toUnmodifiable` | `toUnmodifiable( ... )`, `array.toUnmodifiable( ... )`, `struct.toUnmodifiable( ... )` | always |  |
+| `toString` | `toString( ... )`, `string.toString( ... )` | always | Converts a value to a string. |
+| `toUnmodifiable` | `toUnmodifiable( ... )`, `array.toUnmodifiable( ... )` | always |  |
 | `trueFalseFormat` | `trueFalseFormat( ... )` | always |  |
 | `yesNoFormat` | `yesNoFormat( ... )`, `string.yesNoFormat( ... )` | always | Returns "Yes" or "No". |

@@ -25,7 +25,7 @@ Serialization and parsing of JSON, YAML, TOML and XML. 27 entries. This page is 
 | `jsonDeserialize` | `jsonDeserialize( ... )` | always | Parses a JSON string. |
 | `jsonPrettify` | `jsonPrettify( ... )`, `string.jsonPrettify( ... )` | always | Reformats a JSON string with indentation. |
 | `jsonSerialize` | `jsonSerialize( ... )` | always | Converts a value to a JSON string. |
-| `serializeJSON` | `serializeJSON( ... )`, `array.toJSON( ... )`, `boolean.toJSON( ... )`, `number.toJSON( ... )`, `query.toJSON( ... )`, `string.toJSON( ... )`, `struct.toJSON( ... )` | always | Converts a value to a JSON string. |
+| `serializeJSON` | `serializeJSON( ... )`, `array.toJSON( ... )`, `boolean.toJSON( ... )`, `number.toJSON( ... )`, `query.toJSON( ... )`, `string.toJSON( ... )` | always | Converts a value to a JSON string. |
 | `toScript` | `toScript( ... )` | always |  |
 | `xmlChildPos` | `xmlChildPos( ... )`, `xml.childPos( ... )` | always |  |
 | `xmlElemNew` | `xmlElemNew( ... )` | always |  |
