@@ -29,6 +29,7 @@ Binary floating point cannot hold 0.1, so `0.1 + 0.2` is `0.30000000000000004` i
 - a result that is a short decimal plus noise prints as the short decimal;
 - two numbers that agree to 15 significant digits are equal, in `==`, `!=`, `<`, `<=`, `>`, `>=`, in sorting and in loop conditions;
 - `int()`, `floor()`, `ceiling()`, `round()` and `fix()` look at the number as it prints.
+- `int()` rounds down, as in BoxLang: `int( -1.5 )` is `-2`, the same as `floor( -1.5 )`. `fix()` is the one that cuts toward zero (`fix( -1.5 )` is `-1`).
 
 ```boxlang
 println( 0.1 + 0.2 );

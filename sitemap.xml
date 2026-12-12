@@ -73,6 +73,7 @@
 	<url><loc>https://matchbox.boxlang.io/reference/configuration/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/jdbc/db-info/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/jdbc/datasources/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/language/dates/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/destructuring-spread-ranges/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/building-and-deploying/docker-image/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/dual-modules/index.html</loc></url>
@@ -83,6 +84,7 @@
 	<url><loc>https://matchbox.boxlang.io/reference/jdbc/events/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/examples/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/language/functions/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/course/05-functions-and-callbacks/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/getting-started/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/http/index.html</loc></url>
@@ -120,6 +122,7 @@
 	<url><loc>https://matchbox.boxlang.io/reference/language/sets/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/shipping-modules/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/aws_lambda_single_file/README/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/reference/language/structs/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/templates-bxm/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/jdbc/transactions/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/troubleshooting/index.html</loc></url>
