@@ -24,6 +24,10 @@ matchbox [options] [file or directory] [script arguments]
 | `matchbox --target js app.bxs` | Build a browser JavaScript/WebAssembly module. |
 | `matchbox --serve --webroot www` | Serve templates and static files. |
 | `matchbox schedule Jobs.bx` | Run a scheduler class until Ctrl+C. See [Scheduled Tasks](language/scheduling.md). |
+| `matchbox schedule` | Print how scheduling is configured and the tasks in the tasks file. |
+| `matchbox schedule --json` | Print that report as JSON. |
+| `matchbox schedule --help` | Show the usage of `matchbox schedule`. |
+| `matchbox schedule --bx-home DIR --bx-config FILE` | Choose the MatchBox home and layer a config file for the report or the scheduler. |
 | `matchbox --version` | Show the version and build information. |
 
 ## Options

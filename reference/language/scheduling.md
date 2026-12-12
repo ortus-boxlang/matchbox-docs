@@ -126,7 +126,9 @@ With `scheduler.reloadOnChange` set to `true` (it is `false` by default), MatchB
 
 ## The report
 
-`matchbox schedule` without a file prints how scheduling is configured and the tasks in the tasks file. `matchbox schedule --json` prints the same as JSON, and `matchbox schedule --help` shows the usage. Passwords never appear in either.
+`matchbox schedule` without a file prints how scheduling is configured and the tasks in the tasks file. `matchbox schedule --json` prints the same as JSON, and `matchbox schedule --help` shows the usage. Passwords never appear in either. `--bx-home` and `--bx-config` choose the MatchBox home and layer a config file, as for any MatchBox command.
+
+The report reads the configuration and the tasks file, and does not start the scheduler, so its "Loaded schedulers" section always says none are loaded: a scheduler that runs in another process is not visible from it.
 
 ## Running on several machines
 
