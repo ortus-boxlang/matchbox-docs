@@ -71,6 +71,11 @@ from try
 | `[ 1 ][ 2 ]` | `Array index [2] is out of bounds for an array of length [1]` |
 | `[ 1 ][ 0 ]` | `Arrays cannot be accessed by an index of 0.` |
 | An undefined variable `nope` | `The requested key [nope] was not located in any scope or it's undefined` |
+| `s.nope` where struct `s` has no key `nope` | `The key [nope] was not found in the struct. Valid keys are ([a, b])` |
+| `"abc" + 1` | `Can't cast [abc] to a Number.` (`BoxCastException`) |
+| `[].first()` | `Cannot return first element of array; array is empty` |
+| `[].last()` | `Cannot return last element of array; array is empty` |
+| `0 ^ -1` | `Division by zero` |
 | `x.a` where `x` is null | `Cannot dereference key [a] on a null object` |
 | `listGetAt( "a,b", 5 )` | `Index [5] out of bounds for list with 2 elements.` |
 | `javaCast( "int", "abc" )` | `Can't cast [abc] to a int.` (`BoxCastException`) |

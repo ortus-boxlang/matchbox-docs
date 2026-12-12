@@ -126,11 +126,11 @@ Gate: `bif-datasource`. 7 methods.
 
 ## Query
 
-Gate: `bif-datasource`. 40 methods.
+Gate: `bif-datasource`. 56 methods.
 
 Created by queryNew. The properties recordCount and columnCount are available.
 
-`addColumn`, `addRow`, `append`, `cell`, `clear`, `columnArray`, `columnCount`, `columnData`, `columnExists`, `columnList`, `columnRef`, `currentRow`, `deleteColumn`, `deleteRow`, `getCell`, `getColumnList`, `getColumnMeta`, `getColumnNames`, `getResult`, `getRow`, `getRowAsStruct`, `insertAt`, `isEmpty`, `keyExists`, `len`, `length`, `prepend`, `recordCount`, `reorder`, `reverse`, `rowSwap`, `setCell`, `setCurrentRow`, `setRow`, `size`, `slice`, `sortColumn`, `toArray`, `toArrayOfStructs`, `toSet`
+`addColumn`, `addData`, `addEmptyRow`, `addRow`, `addRows`, `append`, `cell`, `clear`, `columnArray`, `columnCount`, `columnData`, `columnExists`, `columnList`, `columnRef`, `currentRow`, `deleteColumn`, `deleteRow`, `duplicate`, `findColumn`, `getBoxTypeName`, `getCell`, `getColumnArray`, `getColumnData`, `getColumnDataAsArray`, `getColumnIndex`, `getColumnList`, `getColumnMeta`, `getColumnNames`, `getResult`, `getRow`, `getRowAsStruct`, `hasColumn`, `hasColumns`, `insertAt`, `isEmpty`, `keyExists`, `len`, `length`, `prepend`, `recordCount`, `reorder`, `reverse`, `rowData`, `rowSwap`, `setCell`, `setColumnNames`, `setCurrentRow`, `setRow`, `size`, `slice`, `sortColumn`, `toArray`, `toArrayOfStructs`, `toModifiable`, `toSet`, `toUnmodifiable`
 
 ## QueryDataSource
 

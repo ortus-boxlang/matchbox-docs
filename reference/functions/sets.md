@@ -6,7 +6,7 @@ icon: phosphor-duotone:circles-three
 order: 15
 ---
 
-Set construction and set member functions. 21 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Set construction and set member functions. 20 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -27,7 +27,6 @@ Set construction and set member functions. 21 entries. This page is generated fr
 | `array.isSupersetOf` | `array.isSupersetOf( ... )` | always |  |
 | `array.remove` | `array.remove( ... )` | always | Removes the element equal to the value (not the element at that index) and returns the array. |
 | `array.removeAll` | `array.removeAll( ... )` | always | Removes every element that appears in the other array. |
-| `array.retainAll` | `array.retainAll( ... )` | always | Keeps only the elements that also appear in the other array. |
 | `array.symmetricDifference` | `array.symmetricDifference( ... )` | always |  |
 | `array.toArray` | `array.toArray( ... )` | always |  |
 | `array.union` | `array.union( ... )` | always |  |

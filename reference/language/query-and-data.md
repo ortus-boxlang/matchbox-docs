@@ -65,6 +65,37 @@ The functional members of a query run the query functions: `people.filter( fn )`
 
 `jsonSerialize( people )` writes an array of row structs. `jsonSerialize( people, "row" )` writes `{ "columns": [...], "data": [[...]] }` and `"column"` writes `rowCount`, `columns` and a `data` struct of columns.
 
+### Members of the Query class
+
+A query has the methods of BoxLang's `Query` class next to the member functions above. They return what BoxLang's methods return:
+
+| Member | Result |
+| --- | --- |
+| `getColumnData( name )` | The column as an array |
+| `hasColumn( name )` | Boolean |
+| `getColumnIndex( name )` | The position of the column, counting from 0 |
+| `findColumn( name )` | The position of the column, counting from 1, or `0` when there is no such column |
+| `rowData( n )` | Row `n` as a struct (rows count from 1) |
+| `addEmptyRow()`, `addRows( n )` | The new number of rows |
+| `duplicate()` | A copy. Adding a row to the copy leaves the query as it was |
+| `getBoxTypeName()` | The name `Query` |
+
+```boxlang
+q = queryNew( "id,name", "integer,varchar", [ [ 1, "a" ], [ 2, "b" ] ] );
+println( q.getColumnData( "name" ).toList() );
+println( q.getColumnIndex( "name" ) & " " & q.findColumn( "name" ) & " " & q.findColumn( "nope" ) );
+println( q.rowData( 2 ).name );
+copy = q.duplicate();
+println( copy.addEmptyRow() & " " & copy.recordCount & " " & q.recordCount );
+```
+
+```text
+a,b
+1 2 0
+b
+3 3 2
+```
+
 ## Databases
 
 Datasources, `queryExecute()`, transactions, query of queries and the query and transaction events have their own section, laid out like BoxLang's JDBC guide: [JDBC and databases](../jdbc/index.md).

@@ -55,6 +55,7 @@
 - [Member Functions](https://matchbox.boxlang.io/reference/functions/members.md) ([HTML](https://matchbox.boxlang.io/reference/functions/members/index.html))
 - [Native Object Methods](https://matchbox.boxlang.io/reference/functions/objects.md) ([HTML](https://matchbox.boxlang.io/reference/functions/objects/index.html))
 - [App server example](https://matchbox.boxlang.io/examples/app_server/README.md) ([HTML](https://matchbox.boxlang.io/examples/app_server/README/index.html))
+- [Arrays](https://matchbox.boxlang.io/reference/language/arrays.md) ([HTML](https://matchbox.boxlang.io/reference/language/arrays/index.html))
 - [Arrays and structs](https://matchbox.boxlang.io/course/04-arrays-and-structs.md) ([HTML](https://matchbox.boxlang.io/course/04-arrays-and-structs/index.html))
 - [Artifacts](https://matchbox.boxlang.io/modules/native/artifacts.md) ([HTML](https://matchbox.boxlang.io/modules/native/artifacts/index.html))
 - [Async and futures](https://matchbox.boxlang.io/reference/language/async-and-futures.md) ([HTML](https://matchbox.boxlang.io/reference/language/async-and-futures/index.html))

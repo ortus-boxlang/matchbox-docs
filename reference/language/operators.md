@@ -18,7 +18,21 @@ BoxLang provides symbolic and word operators for calculations, comparisons and c
 | `+=` `-=` `*=` `/=` `%=` `&=` | Compound assignment | `x = 10; x %= 3` | `1` |
 | `++` `--` | Increment and decrement | `i++` | |
 
-Use `+` for arithmetic and `&` for joining text. Numeric strings can participate in arithmetic: `"5" + "6"` is `11`. Division by zero throws an error.
+Use `+` for arithmetic and `&` for joining text. Numeric strings can participate in arithmetic: `"5" + "6"` is `11`. Text that is not a number throws, so `"abc" + 1` is a `BoxCastException`, `Can't cast [abc] to a Number.`, while `"abc" & 1` is `abc1`. A null counts as `0`. Division by zero and `0 ^ -1` throw an error.
+
+```boxlang
+try { println( "abc" + 1 ); } catch ( any e ) { println( e.type & ": " & e.message ); }
+println( "5" + "6" );
+println( null + 1 );
+println( "abc" & 1 );
+```
+
+```text
+BoxCastException: Can't cast [abc] to a Number.
+11
+1
+abc1
+```
 
 ## Comparison and logic
 
@@ -154,6 +168,8 @@ true
 
 `?:` only replaces null. An empty string passes through, so the second line prints an empty line.
 
-A `?.` guards only the step it is on. `n?.a.b` with `n` null throws `Member access only supported on structs, instances, JS objects, and native objects`. BoxLang returns null. Write `n?.a?.b`.
+A `?.` guards only the step it is on. `n?.a.b` with `n` null throws `Cannot dereference key [b] on a null object`, as in BoxLang. Write `n?.a?.b`.
+
+The first name of a `?:`, `isNull()` or `?.` chain may be undefined: `missing ?: "x"` is `x`. See [undefined variables](scopes.md#undefined-variables). A missing struct key is safe in `?:` and `isNull()` too: `s.nope ?: "x"`.
 
 For sets and ranges see [sets](sets.md) and [destructuring, spread and ranges](destructuring-spread-ranges.md).
