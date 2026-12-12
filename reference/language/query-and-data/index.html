@@ -292,24 +292,40 @@ Bob
 2:Rob
 </code></pre>
 <p>Inside a <code>for</code> loop over a query a bare name is a column of the current row too (<code>name</code> for <code>people.name</code>), as are <code>currentRow</code>, <code>recordCount</code> and <code>columnList</code>. A row the query does not have reads as an empty string. To get a whole column as an array, use <code>queryColumnData( people, &quot;name&quot; )</code> or <code>people.columnData( &quot;name&quot; )</code>, or put the bracket form first in an array function: <code>arrayLen( people[ &quot;name&quot; ] )</code>. <code>people.columnList</code> and <code>people.columnArray</code> give the column names, <code>people.toArray()</code> the rows as arrays and <code>people.toArrayOfStructs()</code> as structs.</p>
+<p>A column the query does not have is an error, as in BoxLang: <code>people.nickname</code>, <code>people[ &quot;nickname&quot; ]</code> and <code>people.nickname[ 1 ]</code> raise <code>Column 'nickname' does not exist in query</code>. The safe forms still read it as null: <code>isNull( people.nickname )</code>, <code>people.nickname ?: &quot;none&quot;</code> and <code>people?.nickname</code>.</p>
+<pre><code class="language-boxlang">people = queryNew( &quot;id,name&quot;, &quot;integer,varchar&quot;, [ [ 1, &quot;Ann&quot; ], [ 2, &quot;Bob&quot; ], [ 3, &quot;Cy&quot; ] ] );
+try { println( people.nickname ); } catch( any e ){ println( e.message ); }
+println( people.nickname ?: &quot;none&quot; );
+</code></pre>
+<pre><code class="language-text">Column 'nickname' does not exist in query
+none
+</code></pre>
 <h3 id="query-functions-as-members"><a href="#query-functions-as-members" id="query-functions-as-members" name="query-functions-as-members" class="anchor"></a>Query functions as members</h3>
 <p>The functional members of a query run the query functions: <code>people.filter( fn )</code>, <code>map</code>, <code>reduce</code>, <code>each</code>, <code>some</code>, <code>every</code>, <code>none</code> and <code>sort( comparator )</code>, next to <code>slice</code>, <code>reverse</code>, <code>addRow</code>, <code>deleteRow</code>, <code>isEmpty</code> and the others. <code>len( people )</code> and <code>arrayLen( people )</code> are the row count.</p>
 <p><code>jsonSerialize( people )</code> writes an array of row structs. <code>jsonSerialize( people, &quot;row&quot; )</code> writes <code>{ &quot;columns&quot;: [...], &quot;data&quot;: [[...]] }</code> and <code>&quot;column&quot;</code> writes <code>rowCount</code>, <code>columns</code> and a <code>data</code> struct of columns.</p>
 <h3 id="members-of-the-query-class"><a href="#members-of-the-query-class" id="members-of-the-query-class" name="members-of-the-query-class" class="anchor"></a>Members of the Query class</h3>
 <p>A query has the methods of BoxLang's <code>Query</code> class next to the member functions above. They return what BoxLang's methods return:</p>
-<div class="bxsites-table-wrap"><table class="table">
+<div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Member</th><th>Result</th></tr>
 </thead>
 <tbody>
-<tr><td><code>getColumnData( name )</code></td><td>The column as an array</td></tr>
-<tr><td><code>hasColumn( name )</code></td><td>Boolean</td></tr>
-<tr><td><code>getColumnIndex( name )</code></td><td>The position of the column, counting from 0</td></tr>
-<tr><td><code>findColumn( name )</code></td><td>The position of the column, counting from 1, or <code>0</code> when there is no such column</td></tr>
-<tr><td><code>rowData( n )</code></td><td>Row <code>n</code> as a struct (rows count from 1)</td></tr>
-<tr><td><code>addEmptyRow()</code>, <code>addRows( n )</code></td><td>The new number of rows</td></tr>
-<tr><td><code>duplicate()</code></td><td>A copy. Adding a row to the copy leaves the query as it was</td></tr>
-<tr><td><code>getBoxTypeName()</code></td><td>The name <code>Query</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getColumnData( name )</code></td><td>The column as an array</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>hasColumn( name )</code></td><td>Boolean</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getColumnIndex( name )</code></td><td>The position of the column, counting from 0</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>findColumn( name )</code></td><td>The position of the column, counting from 1, or <code>0</code> when there is no such column</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>rowData( n )</code></td><td>Row <code>n</code> as a struct (rows count from 1)</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>addEmptyRow()</code>, <code>addRows( n )</code></td><td>The new number of rows</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>duplicate()</code></td><td>A copy. Adding a row to the copy leaves the query as it was</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getColumn( name )</code></td><td>The column as an array of its values (see below). An unknown name raises <code>Column 'x' does not exist in query</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getRowAsStruct( n )</code>, <code>getRowAsStructRaw( n )</code></td><td>Row <code>n</code> as a struct, counting from 0 (a row outside the query raises <code>Row index n is out of bounds for query of size s</code>)</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>swapRow( a, b )</code></td><td>Swaps two rows, counting from 0, and returns the query</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>add( struct )</code></td><td>Appends a row from the struct (columns it leaves out are empty) and returns <code>true</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>insertQueryAt( n, query )</code></td><td>Inserts the rows of <code>query</code> at index <code>n</code>, counting from 0, and returns the query</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>contains( v )</code>, <code>containsAll( list )</code></td><td>Compare whole rows, as Java's <code>List</code> does, so a plain value is never found; <code>containsAll( [] )</code> is <code>true</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getColumns()</code>, <code>cloneColumns()</code></td><td>A struct with one key per column; each reads as the cell of the current row</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getMetaData()</code></td><td>A struct with <code>recordCount</code>, <code>columnList</code>, <code>type</code> (<code>Query</code>), <code>cached</code> and <code>columnMetadata</code>, a struct per column with its <code>name</code>, <code>type</code> and <code>index</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>getBoxTypeName()</code></td><td>The name <code>Query</code></td></tr>
 </tbody>
 </table></div>
 <pre><code class="language-boxlang">q = queryNew( &quot;id,name&quot;, &quot;integer,varchar&quot;, [ [ 1, &quot;a&quot; ], [ 2, &quot;b&quot; ] ] );
@@ -323,6 +339,17 @@ println( copy.addEmptyRow() &amp; &quot; &quot; &amp; copy.recordCount &amp; &qu
 1 2 0
 b
 3 3 2
+</code></pre>
+<p><code>getColumn( name )</code> answers an array of the column's values, so <code>isArray</code>, <code>arrayLen</code>, <code>col[ 2 ]</code>, <code>arrayMap</code> and <code>jsonSerialize</code> work on it, as they do on BoxLang's <code>QueryColumn</code>. Difference from BoxLang: MatchBox hands back a copy taken at the call, so it does not follow rows added later and writing to it does not change the query.</p>
+<pre><code class="language-boxlang">names = people.getColumn( &quot;name&quot; );
+println( isArray( names ) &amp; &quot; &quot; &amp; arrayLen( names ) &amp; &quot; &quot; &amp; names[ 2 ] );
+println( jsonSerialize( names ) );
+people.swapRow( 0, 2 );
+println( people.add( { id: 4, name: &quot;Di&quot; } ) &amp; &quot; &quot; &amp; people.recordCount );
+</code></pre>
+<pre><code class="language-text">true 3 Bob
+[&quot;Ann&quot;,&quot;Bob&quot;,&quot;Cy&quot;]
+true 4
 </code></pre>
 <h2 id="databases"><a href="#databases" id="databases" name="databases" class="anchor"></a>Databases</h2>
 <p>Datasources, <code>queryExecute()</code>, transactions, query of queries and the query and transaction events have their own section, laid out like BoxLang's JDBC guide: <a href="/reference/jdbc/index.html">JDBC and databases</a>.</p>
@@ -338,7 +365,7 @@ b
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/reference/language/query-and-data.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/reference/language/query-and-data.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 12, 2026, 4&#x3a;55&#x3a;31 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Queries%20and%20data&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Freference%2Flanguage%2Fquery-and-data%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/reference/language/query-and-data.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/reference/language/query-and-data.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 12, 2026, 7&#x3a;22&#x3a;13 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Queries%20and%20data&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Freference%2Flanguage%2Fquery-and-data%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 
