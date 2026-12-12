@@ -12,17 +12,22 @@ Struct values also run any function stored under the member name in the struct i
 
 ## array
 
-92 members.
+115 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
 | `array.add` | `arrayAppend` | always |
+| `array.add` | `__bxarrayadd` | always |
 | `array.addAll` | internal helper | always |
+| `array.addAll` | `__bxarrayaddall` | always |
+| `array.addFirst` | `__bxarrayaddfirst` | always |
+| `array.addLast` | `__bxarrayaddlast` | always |
 | `array.append` | internal helper | always |
 | `array.avg` | `arrayAvg` | always |
 | `array.chunk` | `arrayChunk` | always |
 | `array.clear` | internal helper | always |
 | `array.contains` | `arrayContains` | always |
+| `array.containsAll` | `__bxarraycontainsall` | always |
 | `array.containsNoCase` | `arrayContainsNoCase` | always |
 | `array.count` | `len` | always |
 | `array.delete` | internal helper | always |
@@ -40,15 +45,22 @@ Struct values also run any function stored under the member name in the struct i
 | `array.findAll` | `arrayFindAll` | always |
 | `array.findAllNoCase` | `arrayFindAllNoCase` | always |
 | `array.findFirst` | `arrayFindFirst` | always |
+| `array.findindex` | `arrayFind` | always |
 | `array.findNoCase` | `arrayFindNoCase` | always |
 | `array.first` | `arrayFirst` | always |
 | `array.flatMap` | `arrayFlatMap` | always |
 | `array.flatten` | `arrayFlatten` | always |
+| `array.get` | `__bxarrayget` | always |
+| `array.getAt` | `__bxarraygetat` | always |
+| `array.getboxtypename` | `__bxarraytypename` | always |
+| `array.getfirst` | `arrayFirst` | always |
+| `array.getlast` | `arrayLast` | always |
 | `array.getMetadata` | `arrayGetMetadata` | always |
 | `array.getNodeType` | `xmlGetNodeType` | always |
 | `array.groupBy` | `arrayGroupBy` | always |
 | `array.has` | internal helper | always |
 | `array.indexExists` | `arrayIndexExists` | always |
+| `array.indexOf` | `__bxarrayindexof` | always |
 | `array.insertAt` | `arrayInsertAt` | always |
 | `array.intersection` | internal helper | always |
 | `array.isCaseSensitive` | internal helper | always |
@@ -60,6 +72,7 @@ Struct values also run any function stored under the member name in the struct i
 | `array.isSynchronized` | internal helper | always |
 | `array.join` | `arrayToList` | always |
 | `array.last` | `arrayLast` | always |
+| `array.lastIndexOf` | `__bxarraylastindexof` | always |
 | `array.len` | `len` | always |
 | `array.length` | `len` | always |
 | `array.map` | `arrayMap` | always |
@@ -79,11 +92,20 @@ Struct values also run any function stored under the member name in the struct i
 | `array.reduceRight` | `arrayReduceRight` | always |
 | `array.reject` | `arrayReject` | always |
 | `array.remove` | internal helper | always |
+| `array.remove` | `__bxarrayremove` | always |
 | `array.removeAll` | internal helper | always |
+| `array.removeAll` | `__bxarrayremoveall` | always |
+| `array.removeAt` | `__bxarrayremoveat` | always |
+| `array.removeDuplicates` | `__bxarrayremoveduplicates` | always |
+| `array.removeFirst` | `__bxarrayremovefirst` | always |
+| `array.removeIf` | `__bxarrayremoveif` | always |
+| `array.removeLast` | `__bxarrayremovelast` | always |
 | `array.resize` | `arrayResize` | always |
-| `array.retainAll` | internal helper | always |
+| `array.retainAll` | `__bxarrayretainall` | always |
 | `array.reverse` | `arrayReverse` | always |
+| `array.reversed` | `__bxarrayreversed` | always |
 | `array.set` | `arraySet` | always |
+| `array.setAt` | `__bxarraysetat` | always |
 | `array.shift` | `arrayShift` | always |
 | `array.size` | `len` | always |
 | `array.slice` | `arraySlice` | always |
@@ -91,6 +113,7 @@ Struct values also run any function stored under the member name in the struct i
 | `array.some` | internal helper | always |
 | `array.sort` | `arraySort` | always |
 | `array.splice` | `arraySplice` | always |
+| `array.subList` | `__bxarraysublist` | always |
 | `array.sum` | `arraySum` | always |
 | `array.swap` | `arraySwap` | always |
 | `array.symmetricDifference` | internal helper | always |
@@ -390,12 +413,15 @@ Struct values also run any function stored under the member name in the struct i
 
 ## struct
 
-40 members.
+65 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
+| `struct.addAll` | `__bxstructputall` | always |
 | `struct.append` | `structAppend` | always |
 | `struct.clear` | `structClear` | always |
+| `struct.containskey` | `structKeyExists` | always |
+| `struct.containsValue` | `__bxstructcontainsvalue` | always |
 | `struct.copy` | `structCopy` | always |
 | `struct.count` | `len` | always |
 | `struct.delete` | `structDelete` | always |
@@ -408,12 +434,27 @@ Struct values also run any function stored under the member name in the struct i
 | `struct.find` | `structFind` | always |
 | `struct.findKey` | `structFindKey` | always |
 | `struct.findValue` | `structFindValue` | always |
+| `struct.get` | `__bxstructget` | always |
+| `struct.getAsArray` | `__bxstructgetasarray` | always |
+| `struct.getAsBoolean` | `__bxstructgetasboolean` | always |
+| `struct.getAsDateTime` | `__bxstructgetasdatetime` | always |
+| `struct.getAsNumber` | `__bxstructgetasnumber` | always |
+| `struct.getAsQuery` | `__bxstructgetasquery` | always |
+| `struct.getAsString` | `__bxstructgetasstring` | always |
+| `struct.getAsStruct` | `__bxstructgetasstruct` | always |
+| `struct.getboxtypename` | `__bxstructtypename` | always |
+| `struct.getkeys` | `structKeyArray` | always |
+| `struct.getkeysasstrings` | `structKeyArray` | always |
 | `struct.getMetadata` | `structGetMetadata` | always |
+| `struct.getOrDefault` | `__bxstructgetordefault` | always |
+| `struct.getraw` | `__bxstructget` | always |
+| `struct.getType` | `__bxstructgettype` | always |
 | `struct.hash` | `hash` | `bif-crypto` |
 | `struct.insert` | `structInsert` | always |
 | `struct.isCaseSensitive` | `structIsCaseSensitive` | always |
 | `struct.isEmpty` | `structIsEmpty` | always |
 | `struct.isOrdered` | `structIsOrdered` | always |
+| `struct.isSoftReferenced` | `__bxstructissoftreferenced` | always |
 | `struct.keyArray` | `structKeyArray` | always |
 | `struct.keyExists` | `structKeyExists` | always |
 | `struct.keyList` | `structKeyList` | always |
@@ -422,7 +463,12 @@ Struct values also run any function stored under the member name in the struct i
 | `struct.len` | `len` | always |
 | `struct.map` | `structMap` | always |
 | `struct.none` | `structNone` | always |
+| `struct.put` | `__bxstructput` | always |
+| `struct.putAll` | `__bxstructputall` | always |
+| `struct.putIfAbsent` | `__bxstructputifabsent` | always |
 | `struct.reduce` | `structReduce` | always |
+| `struct.remove` | `__bxstructremove` | always |
+| `struct.size` | `structCount` | always |
 | `struct.some` | `structSome` | always |
 | `struct.sort` | `structSort` | always |
 | `struct.toJSON` | `serializeJSON` | always |
@@ -431,8 +477,10 @@ Struct values also run any function stored under the member name in the struct i
 | `struct.toSorted` | `structToSorted` | always |
 | `struct.toString` | `toString` | always |
 | `struct.toUnmodifiable` | `toUnmodifiable` | always |
+| `struct.tryPutIfAbsent` | `__bxstructtryputifabsent` | always |
 | `struct.update` | `structUpdate` | always |
 | `struct.valueArray` | `structValueArray` | always |
+| `struct.values` | `structValueArray` | always |
 | `struct.valueSet` | `structValueSet` | always |
 
 ## xml
