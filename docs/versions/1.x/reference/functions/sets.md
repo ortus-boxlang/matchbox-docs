@@ -14,8 +14,8 @@ Set construction and set member functions. 20 entries. This page is generated fr
 | `objectToSet` | `objectToSet( ... )` | always |  |
 | `setNew` | `setNew( ... )` | always | Creates a set; the first argument may be a type such as "linked" (keeps insertion order). |
 | `setOf` | `setOf( ... )` | always | Creates a set from its arguments; duplicates are dropped. |
-| `structKeySet` | `structKeySet( ... )`, `struct.keySet( ... )` | always |  |
-| `structValueSet` | `structValueSet( ... )`, `struct.valueSet( ... )` | always |  |
+| `structKeySet` | `structKeySet( ... )` | always |  |
+| `structValueSet` | `structValueSet( ... )` | always |  |
 | `toSet` | `toSet( ... )`, `array.toSet( ... )` | always | Creates a set from an array. |
 | `array.addAll` | `array.addAll( ... )` | always | Appends all values of another array in place. |
 | `array.difference` | `array.difference( ... )` | always |  |

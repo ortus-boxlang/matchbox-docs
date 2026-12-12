@@ -23,33 +23,33 @@ Function names are not case sensitive; the pages show the usual spelling.
 
 | Page | Entries | Member forms |
 | --- | --- | --- |
-| [Strings](strings.md) | 81 | 72 |
+| [Strings](strings.md) | 81 | 70 |
 | [Arrays](arrays.md) | 93 | 91 |
-| [Structs](structs.md) | 51 | 55 |
+| [Structs](structs.md) | 33 |  |
 | [Numbers and Math](numbers-and-math.md) | 43 | 27 |
 | [Dates and Time](dates-and-time.md) | 47 | 58 |
 | [Lists](lists.md) | 35 | 37 |
 | [Queries and Datasources](queries-and-datasources.md) | 43 | 9 |
-| [Types and Decisions](types-and-decisions.md) | 36 | 17 |
+| [Types and Decisions](types-and-decisions.md) | 36 | 13 |
 | [System and CLI](system-and-cli.md) | 69 | 1 |
 | [Files and I/O](files-and-io.md) | 46 |  |
-| [JSON, YAML, TOML and XML](data-formats.md) | 27 | 18 |
-| [Encoding and Crypto](encoding-and-crypto.md) | 18 | 8 |
+| [JSON, YAML, TOML and XML](data-formats.md) | 27 | 17 |
+| [Encoding and Crypto](encoding-and-crypto.md) | 18 | 7 |
 | [Async and Futures](async-and-futures.md) | 29 | 12 |
-| [Sets](sets.md) | 20 | 17 |
+| [Sets](sets.md) | 20 | 15 |
 | [Cache and Watchers](cache-and-watchers.md) | 16 |  |
 | [Locales and Currency](i18n.md) | 13 | 1 |
 | [HTTP and Network](http.md) | 3 |  |
 | [ESP32](esp32.md) | 29 |  |
-| [Native Object Methods](objects.md) | 513 |  |
-| [Member functions](members.md) | 423 | |
+| [Native Object Methods](objects.md) | 522 |  |
+| [Member functions](members.md) | 358 | |
 
 ## Counts
 
 - Global functions: 632. 565 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
 - ESP32 firmware functions: 29 (included in the global count above).
-- Member functions on built-in types: 423.
-- Native object methods: 513.
+- Member functions on built-in types: 358.
+- Native object methods: 522.
 - Internal helper functions that only back the member table (`boxSet*`, `arrayAppendMember`) are not listed: 31.
 
 ## Feature gates
