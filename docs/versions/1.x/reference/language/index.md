@@ -22,8 +22,9 @@ Use these pages to explore language features and common patterns. Start with the
 | [Casting](type-casting.md) | `javaCast` and `rustCast` |
 | [Numbers and durations](numbers-and-durations.md) | Integer overflow, decimal results, `createTimeSpan` and the JVM to Rust type map |
 | [Dates](dates.md) | How `isDate` and `parseDateTime` read text |
-| [Structs](structs.md) | Key order and ordered structs |
-| [Functions](functions.md) | Annotations after the parameters and `getMetadata()` |
+| [Structs](structs.md) | Reading and creating keys, member methods, key order and ordered structs |
+| [Arrays](arrays.md) | Return values, the members of the Array class and empty arrays |
+| [Functions](functions.md) | Annotations after the parameters, functions inside functions and `getMetadata()` |
 
 ## File types
 

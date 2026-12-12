@@ -49,6 +49,16 @@ The JVM runtime has direct access to Java libraries and the broader JVM ecosyste
 
 The browser playground runs locally without files, networking, Java or JIT. It is useful for learning the language, not for testing every host integration.
 
+## Language differences
+
+Code written for BoxLang on the JVM runs the same, with these exceptions:
+
+- **Members of the collection classes.** A struct, an array and a query have the methods of BoxLang's classes, with the same return values (see [structs](reference/language/structs.md#member-methods), [arrays](reference/language/arrays.md) and [queries](reference/language/query-and-data.md#members-of-the-query-class)). The methods that return Java objects are missing: streams, iterators, `entrySet()`, `getAsInteger()` and the other Java number types, `getAsBoxFile()`, `getAsXML()`, `getFromPath()`, and `hash()` and `bxDump()` as members. A failed `getAs*` raises a cast error and not a `ClassCastException`.
+- **Undefined function.** Calling a function that does not exist raises `The requested key [name] was not located in any scope or it's undefined`, where BoxLang says `Function [name] not found`. Both are an `Application` error.
+- **Closures in inner functions.** A closure created inside a function declared inside another function can read the locals of the outer one. BoxLang throws.
+- **The `local` scope at the top of a script.** It does not exist, so `local.a.b = 1` outside a function fails. Inside a function it works.
+- **Messages with Java class names.** An error that BoxLang words with a Java class, such as a `ClassCastException`, has MatchBox's own wording.
+
 ## Moving an application
 
 Start with the application logic, then check its libraries and host APIs. Run a small example on the target you intend to ship, especially when moving an existing JVM application.
