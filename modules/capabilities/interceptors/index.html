@@ -248,7 +248,7 @@
 		
 		
 		
-			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#declare-an-interceptor">Declare an interceptor</a></li><li class="toc-level-2"><a href="#built-in-events">Built-in events</a></li><li class="toc-level-2"><a href="#custom-interception-points">Custom interception points</a></li><li class="toc-level-3"><a href="#stop-the-chain">Stop the chain</a></li><li class="toc-level-3"><a href="#points-from-annotations">Points from annotations</a></li><li class="toc-level-2"><a href="#register-at-runtime">Register at runtime</a></li></ul></details>
+			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#declare-an-interceptor">Declare an interceptor</a></li><li class="toc-level-2"><a href="#built-in-events">Built-in events</a></li><li class="toc-level-2"><a href="#custom-interception-points">Custom interception points</a></li><li class="toc-level-3"><a href="#stop-the-chain">Stop the chain</a></li><li class="toc-level-3"><a href="#points-from-annotations">Points from annotations</a></li><li class="toc-level-2"><a href="#register-at-runtime">Register at runtime</a></li><li class="toc-level-2"><a href="#from-a-script">From a script</a></li><li class="toc-level-3"><a href="#pools">Pools</a></li><li class="toc-level-3"><a href="#what-to-know">What to know</a></li></ul></details>
 		
 
 		
@@ -291,16 +291,24 @@ class {
 <p>Each interceptor receives <code>name</code>, <code>properties</code>, <code>log</code>, <code>boxRuntime</code>, <code>interceptorService</code> and <code>moduleRecord</code> before its optional <code>configure()</code>. The default name is <code>&lt;class&gt;@&lt;module&gt;</code>, for example <code>bxModules.greeter.interceptors.Audit@greeter</code>.</p>
 <p>Interceptors are registered before the module's <code>onLoad()</code> and removed after its <code>onUnload()</code>.</p>
 <h2 id="built-in-events"><a href="#built-in-events" id="built-in-events" name="built-in-events" class="anchor"></a>Built-in events</h2>
-<div class="bxsites-table-wrap"><table class="table">
+<div class="bxsites-table-wrap" x-data="{ q: '' }"><input type="search" class="bxsites-table-filter" x-model="q" placeholder="Filter table..." aria-label="Filter table"><table class="table">
 <thead>
 <tr><th>Event</th><th>Data</th></tr>
 </thead>
 <tbody>
-<tr><td><code>preModuleLoad</code>, <code>postModuleLoad</code></td><td><code>moduleRecord</code>, <code>moduleName</code></td></tr>
-<tr><td><code>preModuleUnload</code>, <code>postModuleUnload</code></td><td><code>moduleRecord</code>, <code>moduleName</code></td></tr>
-<tr><td><code>preFunctionInvoke</code></td><td><code>context</code>, <code>arguments</code>, <code>function</code>, <code>name</code></td></tr>
-<tr><td><code>postFunctionInvoke</code></td><td>the same, plus <code>result</code></td></tr>
-<tr><td><code>onFunctionException</code></td><td>the same, plus the exception</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>preModuleLoad</code>, <code>postModuleLoad</code></td><td><code>moduleRecord</code>, <code>moduleName</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>preModuleUnload</code>, <code>postModuleUnload</code></td><td><code>moduleRecord</code>, <code>moduleName</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>preFunctionInvoke</code></td><td><code>context</code>, <code>arguments</code>, <code>function</code>, <code>name</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>postFunctionInvoke</code></td><td>the same, plus <code>result</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>onFunctionException</code></td><td>the same, plus the exception</td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>onBIFInvocation</code></td><td><code>context</code>, <code>arguments</code>, <code>bif</code>, <code>name</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>postBIFInvocation</code></td><td>the same, plus <code>result</code> and <code>elapsedNanos</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>onBIFException</code></td><td>the same, plus <code>exception</code> and <code>elapsedNanos</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>preTemplateInvoke</code>, <code>postTemplateInvoke</code></td><td><code>context</code>, <code>template</code>, <code>templatePath</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>afterBoxClassCreation</code></td><td><code>className</code>, <code>context</code>, <code>instance</code>, <code>noInit</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>afterBoxClassInit</code></td><td><code>className</code>, <code>context</code>, <code>instance</code>, <code>result</code></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>onRuntimeStart</code>, <code>onRuntimeShutdown</code>, <code>onConfigurationLoad</code></td><td>see <a href="/modules/lifecycle/index.html">the runtime lifecycle</a></td></tr>
+<tr x-show="!q || $el.textContent.toLowerCase().includes( q.toLowerCase() )"><td><code>onTransaction*</code>, <code>preQueryExecute</code>, <code>postQueryExecute</code>, <code>onQueryBuild</code></td><td>transaction and query data</td></tr>
 </tbody>
 </table></div>
 <p>The data is live. This interceptor changes a function's result:</p>
@@ -364,12 +372,45 @@ interceptorService.getInterceptionPoints();
 <p><code>boxAnnounce( state, data, poolname )</code> supports only the global pool. Application, request and template event families from the JVM runtime are not announced by MatchBox.</p>
 </div>
 </div>
+<h2 id="from-a-script"><a href="#from-a-script" id="from-a-script" name="from-a-script" class="anchor"></a>From a script</h2>
+<p>Scripts use the same functions as BoxLang. Each returns <code>true</code>, except <code>boxAnnounceAsync</code>.</p>
+<div class="bxsites-table-wrap"><table class="table">
+<thead>
+<tr><th>Function</th><th>What it does</th></tr>
+</thead>
+<tbody>
+<tr><td><code>boxRegisterInterceptor( interceptor, states = [] )</code></td><td>Registers a class instance, or a function or closure for the listed <code>states</code>.</td></tr>
+<tr><td><code>boxUnregisterInterceptor( interceptor, states = [] )</code></td><td>Removes a class instance from the listed states, or from all of them.</td></tr>
+<tr><td><code>boxRegisterInterceptionPoints( states = [], poolname = &quot;global&quot; )</code></td><td>Makes the names interception points.</td></tr>
+<tr><td><code>boxAnnounce( state, data = {}, poolname = &quot;global&quot; )</code></td><td>Calls the listeners of <code>state</code> and returns <code>true</code>.</td></tr>
+<tr><td><code>boxAnnounceAsync( state, data = {}, poolname = &quot;global&quot; )</code></td><td>Announces on a fiber. Returns a future of the data, or <code>null</code> when nothing listens.</td></tr>
+<tr><td><code>boxRegisterRequestInterceptor</code>, <code>boxUnregisterRequestInterceptor</code></td><td>The same as the first two, for the request pool.</td></tr>
+</tbody>
+</table></div>
+<p><code>states</code> is an array or a comma list. A list is not trimmed, so <code>&quot;a, b&quot;</code> is the states <code>a</code> and <code>b</code>.</p>
+<pre><code class="language-boxlang">log = [];
+boxRegisterInterceptor( ( data ) =&gt; log.append( &quot;got &quot; &amp; data.n ), &quot;onTick&quot; );
+boxAnnounce( &quot;onTick&quot;, { n : 1 } );
+println( log.toList() ); // got 1
+</code></pre>
+<h3 id="pools"><a href="#pools" id="pools" name="pools" class="anchor"></a>Pools</h3>
+<p>There are two pools, <code>global</code> and <code>request</code>, each with its own listeners and interception points. The runtime announces its events in the global pool. Pass <code>poolname = &quot;request&quot;</code> to <code>boxAnnounce</code> and <code>boxRegisterInterceptionPoints</code>, or use the <code>...RequestInterceptor</code> functions, to work in the request pool.</p>
+<h3 id="what-to-know"><a href="#what-to-know" id="what-to-know" name="what-to-know" class="anchor"></a>What to know</h3>
+<ul>
+<li>A <strong>class</strong> listens to the methods whose name is an interception point at the moment it is registered, or that carry <code>@interceptionPoint</code>. The <code>states</code> argument makes those names points first.</li>
+<li>A class method gets <code>( data, context )</code>. A function or closure gets <code>( data )</code>.</li>
+<li>A function listener that throws surfaces as an <code>Application</code> exception, <code>Error invoking IInterceptorLambda</code>. A class listener's own exception is kept.</li>
+<li><strong>A function or closure cannot be unregistered.</strong> BoxLang never finds it again, so <code>boxUnregisterInterceptor( fn )</code> returns <code>true</code> and the listener keeps running. MatchBox does the same.</li>
+<li>A class registered twice is called twice, and one <code>boxUnregisterInterceptor</code> removes one entry.</li>
+<li>A function listener for <code>preFunctionInvoke</code>, <code>postFunctionInvoke</code> or <code>onFunctionException</code> runs for its own invocation on BoxLang and recurses without end. MatchBox does not announce those events for the listener itself.</li>
+<li>The BIF events cover the native functions. A function MatchBox implements in BoxLang itself (for example <code>boxAnnounceAsync</code>) is announced as a function. <code>throw( ... )</code> with parentheses is announced as the <code>throw</code> BIF (<code>onBIFInvocation</code>, then <code>onBIFException</code>), like BoxLang. The statement <code>throw &quot;x&quot;</code> is not.</li>
+</ul>
 
 	
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/modules/capabilities/interceptors.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/modules/capabilities/interceptors.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 12, 2026, 10&#x3a;37&#x3a;23 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Interceptors&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Fmodules%2Fcapabilities%2Finterceptors%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/modules/capabilities/interceptors.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/modules/capabilities/interceptors.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 14, 2026, 1&#x3a;39&#x3a;43 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Interceptors&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Fmodules%2Fcapabilities%2Finterceptors%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 
@@ -413,7 +454,7 @@ interceptorService.getInterceptionPoints();
 			
 			
 				<aside class="col-xl-2 toc-sidebar d-none d-xl-block">
-					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#declare-an-interceptor">Declare an interceptor</a></li><li class="toc-level-2"><a href="#built-in-events">Built-in events</a></li><li class="toc-level-2"><a href="#custom-interception-points">Custom interception points</a></li><li class="toc-level-3"><a href="#stop-the-chain">Stop the chain</a></li><li class="toc-level-3"><a href="#points-from-annotations">Points from annotations</a></li><li class="toc-level-2"><a href="#register-at-runtime">Register at runtime</a></li></ul></nav>
+					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#declare-an-interceptor">Declare an interceptor</a></li><li class="toc-level-2"><a href="#built-in-events">Built-in events</a></li><li class="toc-level-2"><a href="#custom-interception-points">Custom interception points</a></li><li class="toc-level-3"><a href="#stop-the-chain">Stop the chain</a></li><li class="toc-level-3"><a href="#points-from-annotations">Points from annotations</a></li><li class="toc-level-2"><a href="#register-at-runtime">Register at runtime</a></li><li class="toc-level-2"><a href="#from-a-script">From a script</a></li><li class="toc-level-3"><a href="#pools">Pools</a></li><li class="toc-level-3"><a href="#what-to-know">What to know</a></li></ul></nav>
 				</aside>
 			
 		</div>

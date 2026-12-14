@@ -6,15 +6,20 @@ icon: phosphor-duotone:terminal-window
 order: 10
 ---
 
-Output, runtime information, process execution, command-line input, Java interop and TUI classes. 69 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Output, runtime information, process execution, command-line input, Java interop and TUI classes. 74 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
 | `boxAnnounce` | `boxAnnounce( ... )` | always |  |
+| `boxAnnounceAsync` | `boxAnnounceAsync( required string state, struct data = {}, string poolname = "global" )` | always |  |
 | `boxAST` | `boxAST( ... )`, `string.toAST( ... )` | always |  |
 | `boxastvisit` | `boxastvisit( ... )` | always |  |
 | `boxModuleReload` | `boxModuleReload( ... )` | always |  |
+| `boxRegisterInterceptionPoints` | `boxRegisterInterceptionPoints( ... )` | always |  |
 | `boxRegisterInterceptor` | `boxRegisterInterceptor( ... )` | always |  |
+| `boxRegisterRequestInterceptor` | `boxRegisterRequestInterceptor( ... )` | always |  |
+| `boxUnregisterInterceptor` | `boxUnregisterInterceptor( ... )` | always |  |
+| `boxUnregisterRequestInterceptor` | `boxUnregisterRequestInterceptor( ... )` | always |  |
 | `cliClear` | `cliClear( ... )` | `bif-cli` |  |
 | `cliConfirm` | `cliConfirm( ... )` | `bif-cli` |  |
 | `cliExit` | `cliExit( ... )` | `bif-cli` |  |
