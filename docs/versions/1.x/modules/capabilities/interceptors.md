@@ -176,4 +176,4 @@ There are two pools, `global` and `request`, each with its own listeners and int
 - **A function or closure cannot be unregistered.** BoxLang never finds it again, so `boxUnregisterInterceptor( fn )` returns `true` and the listener keeps running. MatchBox does the same.
 - A class registered twice is called twice, and one `boxUnregisterInterceptor` removes one entry.
 - A function listener for `preFunctionInvoke`, `postFunctionInvoke` or `onFunctionException` runs for its own invocation on BoxLang and recurses without end. MatchBox does not announce those events for the listener itself.
-- The BIF events cover the native functions. A function MatchBox implements in BoxLang itself (for example `boxAnnounceAsync`) is announced as a function. `throw()` is a statement in MatchBox and is not announced as a BIF.
+- The BIF events cover the native functions. A function MatchBox implements in BoxLang itself (for example `boxAnnounceAsync`) is announced as a function. `throw( ... )` with parentheses is announced as the `throw` BIF (`onBIFInvocation`, then `onBIFException`), like BoxLang. The statement `throw "x"` is not.
