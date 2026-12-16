@@ -1,0 +1,121 @@
+---
+title: Socket cookbook
+description: Complete MatchBox socket examples: a line server, a unix event bus, a UDP responder, a TLS client and simulated lab devices.
+---
+
+## A line server with a function per client
+
+```boxlang
+server = socketNew( "tcp" ).bind( "127.0.0.1", 8080 ).listen( ( client ) => {
+    client.onLine( ( line, socket ) => {
+        socket.writeLine( line == "time" ? now() : "unknown: " & line );
+    } );
+} );
+```
+
+## A client that asks one question
+
+```boxlang
+function ask( host, port, question ) {
+    var socket = socketNew( "tcp", { timeout: 5000 } ).connect( host, port );
+    try {
+        return socket.writeLine( question ).readLine();
+    } finally {
+        socket.close();
+    }
+}
+
+println( ask( "127.0.0.1", 8080, "time" ) );
+```
+
+## A unix socket event bus
+
+```boxlang
+path = "/tmp/app-events.sock";
+bus = socketNew( "unix" ).bind( path ).mode( "0600" ).listen();
+
+publisher = asyncRun( () => {
+    var peer = bus.accept( 5000 );
+    peer.writeLine( "started" );
+    peer.writeLine( "stopped" );
+    peer.close();
+} );
+
+subscriber = socketNew( "unix" ).connect( path );
+line = subscriber.readLine( 5000 );
+while ( !isNull( line ) ) {
+    println( "event: " & line );
+    line = subscriber.readLine( 5000 );
+}
+subscriber.close();
+publisher.get( 5000 );
+bus.close();
+```
+
+## A UDP responder
+
+```boxlang
+socketNew( "udp" ).bind( "127.0.0.1", 9000 ).onDatagram( ( message, socket ) => {
+    socket.send( ucase( toString( message.data ) ), message.address.host, message.address.port );
+} );
+
+client = socketNew( "udp" );
+client.send( "hello", "127.0.0.1", 9000 );
+println( toString( client.receive( 1024, 5000 ).data ) );
+```
+
+## A TLS client with a private CA
+
+```boxlang
+client = socketNew( "tcp", { tls: { trust: "/certs/ca.pem" }, timeout: 5000 } ).connect( "api.internal", 8443 );
+client.writeLine( "status" );
+println( client.readLine() );
+client.close();
+```
+
+## A lab analyzer with acknowledgements
+
+A line protocol where each record is answered with `ACK` or `NAK`, and the device reports on its own at the end:
+
+```boxlang
+inbox = { lines: [] };
+alarm = futureNew();
+
+device = socketNew( "tcp" ).connect( "10.0.0.7", 9100 );
+device.onLine( ( line ) => {
+    inbox.lines.append( line );
+    if ( line.startsWith( "ALARM" ) ) {
+        alarm.complete( line );
+    }
+} );
+
+device.writeLine( "ENQ" );
+device.writeLine( "R|glucose|5.4|9" );
+device.writeLine( "L" );
+println( alarm.get( 10000 ) );
+```
+
+## A framed binary instrument
+
+Frames of STX, length, payload, ETX and a checksum can arrive in pieces or several at once, so keep a buffer and take frames from it:
+
+```boxlang
+instrument = socketNew( "tcp" ).bind( "0.0.0.0", 9200 ).listen( ( host ) => {
+    var buffer = { hex: "" };
+    host.onData( ( bytes, socket ) => {
+        buffer.hex &= binaryEncode( bytes, "hex" );
+        while ( len( buffer.hex ) >= 4 ) {
+            var size = inputBaseN( mid( buffer.hex, 3, 2 ), 16 );
+            var total = 8 + size * 2;
+            if ( len( buffer.hex ) < total ) {
+                break;
+            }
+            // check the frame here, then answer with ACK (06) or NAK (15)
+            socket.write( binaryDecode( "06", "hex" ) );
+            buffer.hex = mid( buffer.hex, total + 1, len( buffer.hex ) );
+        }
+    } );
+} );
+```
+
+Handlers of different sockets run at the same time, so lock shared variables. Results are best brought back to the main script with a future, as the analyzer does.

@@ -190,6 +190,13 @@ device.onError( ( error, socket ) => println( error.message ) )
 
 MatchBox runs every fiber on one OS thread, so a socket call must not block the thread. Sockets are non-blocking: a call that has to wait lets the other fibers (`thread`, `asyncRun()`, scheduled tasks) run, and only the calling fiber waits. A waiting call checks again about once a millisecond.
 
+## More
+
+- [TLS](sockets/tls.md): verification, private CAs, servers, mutual TLS and STARTTLS.
+- [Socket reference](sockets/reference.md): every method.
+- [Socket errors](sockets/errors.md): the exceptions and what happens to errors in handlers.
+- [Socket cookbook](sockets/cookbook.md): complete examples, including lab devices.
+
 ## BoxLang on the JVM
 
 The same API is documented in the [BoxLang docs](https://boxlang.ortusbooks.com/boxlang-framework/sockets).

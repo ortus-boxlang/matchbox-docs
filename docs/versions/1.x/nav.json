@@ -180,7 +180,13 @@
       {
         "title": "Sockets",
         "path": "sockets.md",
-        "icon": "phosphor-duotone:plugs"
+        "icon": "phosphor-duotone:plugs",
+        "children": [
+          "sockets/tls.md",
+          "sockets/reference.md",
+          "sockets/errors.md",
+          "sockets/cookbook.md"
+        ]
       },
       {
         "title": "Web Server Demo",
