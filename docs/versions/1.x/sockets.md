@@ -41,7 +41,7 @@ socketNew( { type: "tcp", tls: true, timeout: 5000 } );
 | `charset` | The charset of text reads and writes. Default `UTF-8`. |
 | `timeout` | The default wait of a call in milliseconds. `0` waits for ever. |
 
-An unknown option throws a `SocketException`.
+An unknown option throws a `BoxSocketException`.
 
 ## Methods
 
@@ -60,7 +60,7 @@ An unknown option throws a `SocketException`.
 | `isOpen()`, `isConnected()`, `isListening()`, `isEncrypted()`, `type()`, `address()`, `remoteAddress()` | State. |
 | `close()` | Closes the socket, and ends a call that waits on it in another thread. |
 
-A call in the wrong state throws a `SocketException`. A wait that ran out throws a `SocketTimeoutException` and leaves the socket usable.
+A call in the wrong state throws a `BoxSocketException`. A wait that ran out throws a `BoxSocketTimeoutException` and leaves the socket usable.
 
 ## A server that serves many clients
 
@@ -83,7 +83,7 @@ function serve( client ) {
 while ( listener.isOpen() ) {
     try {
         serve( listener.accept() );
-    } catch ( SocketException e ) {
+    } catch ( BoxSocketException e ) {
         break;
     }
 }
@@ -98,7 +98,7 @@ bus = socketNew( "unix" ).bind( "/tmp/app/events.sock" ).mode( "0600" ).listen()
 client = socketNew( "unix" ).connect( "/tmp/app/events.sock" );
 ```
 
-Unix sockets work on Linux and macOS. On Windows they throw a `SocketException`. Closing a listening unix socket removes its file.
+Unix sockets work on Linux and macOS. On Windows they throw a `BoxSocketException`. Closing a listening unix socket removes its file.
 
 ## UDP
 
