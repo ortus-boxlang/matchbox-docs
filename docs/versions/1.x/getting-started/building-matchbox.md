@@ -47,6 +47,7 @@ The default CLI includes common I/O, HTTP, crypto and terminal functions, Java i
 | Feature | Purpose |
 | --- | --- |
 | `bif-io`, `bif-http`, `bif-crypto`, `bif-cli` | Common host integrations. |
+| `bif-socket` | `socketNew()` unix, TCP, UDP and TLS sockets. Needs `bif-io`. |
 | `bif-jni` | Java interoperability through a host JVM. |
 | `bif-datasource`, `bif-zip` | Database and archive functions. |
 | `server` | Built-in web serving and its dependencies. |
