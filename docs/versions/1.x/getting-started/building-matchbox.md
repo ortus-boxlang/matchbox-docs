@@ -40,14 +40,6 @@ Browser packaging also needs the matching `wasm-bindgen` CLI:
 cargo install wasm-bindgen-cli --version 0.2.114 --locked
 ```
 
-For additional desktop runners:
-
-```sh
-cargo build --release --features cross-compile
-```
-
-Each runner needs its platform's build tools. A target can only be packaged when its runner is available.
-
 ## Cargo features
 
 The default CLI includes common I/O, HTTP, crypto and terminal functions, Java interop, JIT and the web server. Features let you customize source builds:
@@ -61,7 +53,6 @@ The default CLI includes common I/O, HTTP, crypto and terminal functions, Java i
 | `jit` | Cranelift JIT on supported native builds. |
 | `bif-tui` | Terminal UI classes. |
 | `qoq` | Query of queries. |
-| `cross-compile` | Additional desktop runner stubs. |
 
 For a smaller CLI without the server and its dependencies:
 
