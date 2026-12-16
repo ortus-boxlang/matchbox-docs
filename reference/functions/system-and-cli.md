@@ -6,7 +6,7 @@ icon: phosphor-duotone:terminal-window
 order: 10
 ---
 
-Output, runtime information, process execution, command-line input, Java interop and TUI classes. 74 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Output, runtime information, process execution, command-line input, Java interop and TUI classes. 75 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -35,6 +35,7 @@ Output, runtime information, process execution, command-line input, Java interop
 | `echo` | `echo( ... )` | always |  |
 | `encodeForHTML` | `encodeForHTML( ... )` | always |  |
 | `exit` | `exit( ... )` | `bif-cli` |  |
+| `getApplicationMetadata` | `getApplicationMetadata( ... )` | always |  |
 | `getBaseTagData` | `getBaseTagData( ... )` | always |  |
 | `getBaseTagList` | `getBaseTagList( ... )` | always |  |
 | `getBaseTemplatePath` | `getBaseTemplatePath( ... )` | always |  |
