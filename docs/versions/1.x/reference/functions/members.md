@@ -189,10 +189,12 @@ Struct values also run any function stored under the member name in the struct i
 
 ## future
 
-14 members.
+17 members.
 
 | Member | Calls | Gate |
 | --- | --- | --- |
+| `future.cancel` | `futureCancel` | always |
+| `future.complete` | `futureComplete` | always |
 | `future.completeExceptionally` | `futureCompleteExceptionally` | always |
 | `future.completeOnTimeout` | `futureCompleteOnTimeout` | always |
 | `future.exceptionally` | `futureExceptionally` | always |
@@ -207,6 +209,7 @@ Struct values also run any function stored under the member name in the struct i
 | `future.orTimeout` | `futureOrTimeout` | always |
 | `future.then` | `futureThen` | always |
 | `future.thenapply` | `futureThen` | always |
+| `future.thenasync` | `futureThen` | always |
 
 ## number
 

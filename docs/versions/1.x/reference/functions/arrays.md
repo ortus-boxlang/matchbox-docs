@@ -58,7 +58,7 @@ Array functions and array member functions. 93 entries. This page is generated f
 | `arrayShift` | `arrayShift( array, defaultValue )`, `array.shift( defaultValue )` | always | Removes the first element and returns it. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arraySlice` | `arraySlice( array, start = 1, length = 0 )`, `array.slice( start = 1, length = 0 )` | always | Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arraySome` | `arraySome( ... )`, `array.some( ... )` | always | Returns true when the callback is true for at least one element. |
-| `arraySort` | `arraySort( array, sortType = "text", sortOrder = "asc" )`, `array.sort( sortType = "text", sortOrder = "asc" )` | always | Sorts the array in place and returns it. Arguments: array, sort type, sort order. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
+| `arraySort` | `arraySort( ... )`, `array.sort( ... )` | always | Sorts the array in place and returns it. Arguments: array, sort type, sort order. |
 | `arraySplice` | `arraySplice( array, index, deleteCount = 0, replacements )`, `array.splice( index, deleteCount = 0, replacements )` | always | Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arraySum` | `arraySum( array )`, `array.sum()` | always | Returns the sum of the elements. Member form needs the prelude function kept; see "Prelude functions called as members" on the index page. |
 | `arraySwap` | `arraySwap( ... )`, `array.swap( ... )` | always | Swaps the elements at two indexes in place. |

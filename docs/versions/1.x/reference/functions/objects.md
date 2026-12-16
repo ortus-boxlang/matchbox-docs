@@ -184,6 +184,12 @@ Created by stringBuilderNew. The append method returns the builder, so calls can
 
 `append`, `clear`, `contains`, `containsNoCase`, `delete`, `endsWith`, `find`, `findNoCase`, `insert`, `left`, `mid`, `prepend`, `replace`, `reverse`, `right`, `startsWith`, `toString`, `trim`
 
+## Thread
+
+Gate: always. 12 methods.
+
+`getId`, `getName`, `getPriority`, `getState`, `interrupt`, `interrupted`, `isAlive`, `isDaemon`, `isInterrupted`, `isVirtual`, `join`, `threadId`
+
 ## TimeUnit
 
 Gate: always. 2 methods.
