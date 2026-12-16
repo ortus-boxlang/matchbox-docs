@@ -41,6 +41,10 @@ Put MatchBox options **before** the file or directory. Arguments after it belong
 | `-e`, `--eval <source>` | Execute inline BoxLang code. |
 | `--build` | Compile to bytecode instead of running. |
 | `--target <target>` | Package for a deployment target. |
+| `--platform <name>` | With `--target native`: build for another operating system and processor. |
+| `--runner <file>` | With `--target native`: start from this runner file instead of the embedded or downloaded one. |
+| `--list-platforms` | List the platforms a native build can target and where each runner comes from. |
+| `--verify-payload <file>` | Check that a native executable still carries its payload, for example after signing. |
 | `--output <path>` | Choose the output path. |
 | `--strip-source` | Omit embedded source text from the output. |
 | `--module <dir>` | Load a module directory; repeat for more modules. |
@@ -65,7 +69,7 @@ Tree-shaking removes unused functions from the BoxLang-written standard library.
 | Target | Output | Guide |
 | --- | --- | --- |
 | `native` | Executable for the current host. | [Native builds](../building-and-deploying/native-builds.md) |
-| A Rust target triple | Executable using an embedded runner for that platform. | [Cross-compilation](../building-and-deploying/native-builds.md#build-for-other-hosts) |
+| `native` with `--platform` | Executable for `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64` or `windows-x86_64`. | [Build for another platform](../building-and-deploying/native-builds.md#build-for-another-platform) |
 | `js` | JavaScript module, WebAssembly and TypeScript declarations. | [JavaScript and WebAssembly](../building-and-deploying/javascript-and-wasm.md) |
 | `wasi`, `wasm` | Experimental WASI module. | [WASI deployment](../building-and-deploying/wasm-container.md) |
 | `wasi-http` | Experimental HTTP component built from a webroot. | [WASI HTTP](../building-and-deploying/wasi-http.md) |
