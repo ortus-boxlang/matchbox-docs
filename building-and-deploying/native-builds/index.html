@@ -246,7 +246,7 @@
 		
 		
 		
-			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#build-for-the-current-host">Build for the current host</a></li><li class="toc-level-2"><a href="#what-is-in-the-executable">What is in the executable</a></li><li class="toc-level-2"><a href="#running-a-native-executable">Running a native executable</a></li><li class="toc-level-2"><a href="#build-for-other-hosts">Build for other hosts</a></li><li class="toc-level-2"><a href="#rust-interoperability">Rust interoperability</a></li></ul></details>
+			<details class="bxsites-toc-mobile toc-mobile d-xl-none"><summary class="toc-mobile__summary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</summary><ul class="list-unstyled"><li class="toc-level-2"><a href="#build-for-the-current-host">Build for the current host</a></li><li class="toc-level-2"><a href="#what-is-in-the-executable">What is in the executable</a></li><li class="toc-level-2"><a href="#running-a-native-executable">Running a native executable</a></li><li class="toc-level-2"><a href="#build-for-another-platform">Build for another platform</a></li><li class="toc-level-2"><a href="#sign-a-native-executable">Sign a native executable</a></li><li class="toc-level-2"><a href="#rust-interoperability">Rust interoperability</a></li></ul></details>
 		
 
 		
@@ -258,7 +258,8 @@
 <p>On Windows, run <code>my_app.exe</code>. Use <code>--output &lt;path&gt;</code> before the source file to choose a different output name.</p>
 <p>Package from <code>.bxs</code> or <code>.bxm</code> source. A <code>.bxb</code> file is already compiled bytecode and is run directly, not repackaged by <code>--target native</code>.</p>
 <h2 id="what-is-in-the-executable"><a href="#what-is-in-the-executable" id="what-is-in-the-executable" name="what-is-in-the-executable" class="anchor"></a>What is in the executable</h2>
-<p>MatchBox combines a prebuilt runner, called a stub, with the application's bytecode. BoxLang still runs on the VM; it is not translated into machine code by this packaging step.</p>
+<p>MatchBox combines a prebuilt runner, called a stub, with the application's bytecode, called the payload. BoxLang still runs on the VM; it is not translated into machine code by this packaging step.</p>
+<p>Where the payload sits depends on the operating system, so that code signing keeps it: a section named <code>.mbpay</code> in a Windows executable, a segment named <code>__MATCHBOX</code> in a macOS one, and the end of the file on Linux. See <a href="#sign-a-native-executable">Sign a native executable</a>.</p>
 <p>Binary size depends on the runner, enabled features and application. Host integrations and native modules can add dependencies of their own.</p>
 <h2 id="running-a-native-executable"><a href="#running-a-native-executable" id="running-a-native-executable" name="running-a-native-executable" class="anchor"></a>Running a native executable</h2>
 <p>Pass script arguments directly to the executable:</p>
@@ -266,12 +267,53 @@
 </code></pre>
 <p>Read them with <code>cliGetArgs()</code>. Use <code>cliExit(n)</code> to set an exit code; an unhandled runtime error exits with a failure status.</p>
 <p>The executable reads <code>~/.matchbox.env</code> and the <code>.env</code> in the directory where it runs, every time it starts. Nothing from your <code>.env</code> files is built in. On first run it creates its <a href="/reference/configuration/index.html#runtime-home">MatchBox home</a> (<code>~/.matchbox</code>) on the machine it runs on; set <code>MATCHBOX_HOME</code> to put it elsewhere.</p>
-<h2 id="build-for-other-hosts"><a href="#build-for-other-hosts" id="build-for-other-hosts" name="build-for-other-hosts" class="anchor"></a>Build for other hosts</h2>
-<p>Choose a Rust target triple when the CLI includes a runner for that platform:</p>
-<pre><code class="language-sh">matchbox --target aarch64-unknown-linux-gnu my_app.bxs
+<h2 id="build-for-another-platform"><a href="#build-for-another-platform" id="build-for-another-platform" name="build-for-another-platform" class="anchor"></a>Build for another platform</h2>
+<p>One <code>matchbox</code> builds for five platforms:</p>
+<div class="bxsites-table-wrap"><table class="table">
+<thead>
+<tr><th>Platform</th><th>Runner file</th></tr>
+</thead>
+<tbody>
+<tr><td><code>linux-x86_64</code></td><td><code>runner-linux-x86_64</code></td></tr>
+<tr><td><code>linux-aarch64</code></td><td><code>runner-linux-aarch64</code></td></tr>
+<tr><td><code>macos-x86_64</code></td><td><code>runner-macos-x86_64</code></td></tr>
+<tr><td><code>macos-aarch64</code></td><td><code>runner-macos-aarch64</code></td></tr>
+<tr><td><code>windows-x86_64</code></td><td><code>runner-windows-x86_64.exe</code></td></tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh">matchbox --list-platforms
+matchbox --target native --platform linux-aarch64 my_app.bxs --output my_app
 </code></pre>
-<p>Release CLIs include cross-platform runners. Custom source builds can use the <code>cross-compile</code> feature; available runners depend on the build toolchains. See <a href="/getting-started/building-matchbox/index.html">Building MatchBox</a>.</p>
+<p><code>--list-platforms</code> shows where each runner comes from:</p>
+<pre><code class="language-text">PLATFORM        RUNNER
+linux-x86_64    embedded (host)
+linux-aarch64   cached (1.0.0+123)
+macos-x86_64    downloads on first use
+...
+</code></pre>
+<p>Every <code>matchbox</code> includes the runner for its own platform. The first build for another platform downloads that runner from the MatchBox <a href="https://downloads.ortussolutions.com/ortussolutions/matchbox/">downloads</a> site, checks it against the sha256 in the release's <code>version.json</code>, and keeps it in the <a href="/reference/configuration/index.html#runtime-home">MatchBox home</a> under <code>runners/</code>. The runner must come from the same release as <code>matchbox</code>, so a <code>matchbox</code> built from source cannot download one.</p>
+<p>Without network access, download the runner file from the release and name it:</p>
+<pre><code class="language-sh">matchbox --target native --runner ./runner-linux-aarch64 my_app.bxs --output my_app
+</code></pre>
+<p><code>--runner</code> reads the platform from the runner's header. Adding <code>--platform</code> is optional, and an error when it names another platform. Without <code>--output</code>, a Windows build is named <code>my_app.exe</code>.</p>
+<p><code>--target</code> takes <code>native</code>, <code>wasi</code>, <code>wasi-http</code>, <code>wasm</code>, <code>js</code> and <code>esp32</code>. A Rust target triple is not a target for a program build; <code>--build-module</code> still takes one.</p>
+<p>A build for another platform cannot use <a href="/building-and-deploying/native-fusion/index.html">Native Fusion</a> or native modules built from source, because they compile Rust for the machine that builds them. Modules that ship prebuilt libraries for the destination platform work.</p>
 <p>Test the artifact on its destination operating system and architecture. Native libraries must match that platform too.</p>
+<h2 id="sign-a-native-executable"><a href="#sign-a-native-executable" id="sign-a-native-executable" name="sign-a-native-executable" class="anchor"></a>Sign a native executable</h2>
+<p>Sign the executable that <code>matchbox</code> produces, not the runner.</p>
+<ul>
+<li><strong>Windows:</strong> <code>signtool sign</code> signs the headers and every section, so the payload in <code>.mbpay</code> is covered and stays in place.</li>
+<li><strong>macOS:</strong> <code>codesign</code> signs every segment and rewrites only the end of the file, so the payload in <code>__MATCHBOX</code> stays in place. Adding the payload removes the runner's own signature, so the result is unsigned, and Apple silicon will not run an unsigned executable. On a Mac, <code>matchbox</code> signs it ad hoc. Elsewhere, run <code>codesign --force --sign - my_app</code> or sign it with your certificate.</li>
+<li><strong>Linux:</strong> nothing signs an ELF executable.</li>
+</ul>
+<p>After signing, check that the payload survived without running the program:</p>
+<pre><code class="language-sh">matchbox --verify-payload ./my_app
+</code></pre>
+<pre><code class="language-text">platform: windows-x86_64
+payload:  36 KB in PE section .mbpay
+status:   ok
+</code></pre>
+<p><code>--verify-payload</code> exits with status 1 and says why when the payload is missing or damaged. It does not check the signature; use <code>signtool verify</code> or <code>codesign --verify</code> for that.</p>
 <h2 id="rust-interoperability"><a href="#rust-interoperability" id="rust-interoperability" name="rust-interoperability" class="anchor"></a>Rust interoperability</h2>
 <p><a href="/building-and-deploying/native-fusion/index.html">Native Fusion</a> compiles Rust code into the application alongside BoxLang. It needs Rust, the MatchBox source checkout and the toolchain for the destination target.</p>
 
@@ -279,7 +321,7 @@
 
 	
 	
-		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/building-and-deploying/native-builds.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/building-and-deploying/native-builds.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 14, 2026, 1&#x3a;39&#x3a;43 PM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Native%20Builds&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Fbuilding-and-deploying%2Fnative-builds%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
+		<div class="page-meta"><a href="https://github.com/ortus-boxlang/matchbox-docs/https://github.com/ortus-boxlang/matchbox-docs/edit/main/docs/versions/1.x/building-and-deploying/native-builds.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg> Edit this page</a><a href="/building-and-deploying/native-builds.md" download><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 15v-3l1.5 2 1.5-2v3"/><path d="M14.5 12v4M13 15.5l1.5 1.5 1.5-1.5"/></svg> Download Markdown</a><span class="page-meta__item"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Last updated Dec 16, 2026, 9&#x3a;27&#x3a;53 AM</span><a href="https://github.com/ortus-boxlang/matchbox-docs/issues/new?title=Issue%20with%3A%20Native%20Builds&amp;body=Found%20on%3A%20https%3A%2F%2Fmatchbox.boxlang.io%2Fbuilding-and-deploying%2Fnative-builds%2Findex.html" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Report an issue</a></div>
 	
 </article>
 
@@ -323,7 +365,7 @@
 			
 			
 				<aside class="col-xl-2 toc-sidebar d-none d-xl-block">
-					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#build-for-the-current-host">Build for the current host</a></li><li class="toc-level-2"><a href="#what-is-in-the-executable">What is in the executable</a></li><li class="toc-level-2"><a href="#running-a-native-executable">Running a native executable</a></li><li class="toc-level-2"><a href="#build-for-other-hosts">Build for other hosts</a></li><li class="toc-level-2"><a href="#rust-interoperability">Rust interoperability</a></li></ul></nav>
+					<nav class="toc bxsites-toc mb-4" aria-label="On this page"><div class="toc-title bxsites-toc__title"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16"/><path d="M6 8h6"/><path d="M6 14h9"/><path d="M6 20h4"/></svg> On this page</div><ul class="list-unstyled"><li class="toc-level-2"><a href="#build-for-the-current-host">Build for the current host</a></li><li class="toc-level-2"><a href="#what-is-in-the-executable">What is in the executable</a></li><li class="toc-level-2"><a href="#running-a-native-executable">Running a native executable</a></li><li class="toc-level-2"><a href="#build-for-another-platform">Build for another platform</a></li><li class="toc-level-2"><a href="#sign-a-native-executable">Sign a native executable</a></li><li class="toc-level-2"><a href="#rust-interoperability">Rust interoperability</a></li></ul></nav>
 				</aside>
 			
 		</div>

@@ -33,4 +33,4 @@ matchbox --target native hello.bxs  # native executable: Native binary produced:
 matchbox --target js hello.bxs      # ES module + WebAssembly runtime for browsers
 ```
 
-WASI targets are [experimental](../building-and-deploying/wasm-container.md). Cross-compilation with `--target <rust-triple>` needs an embedded runner for that platform. See the [CLI reference](../reference/cli.md) and [target guides](../index.md#targets), and test each artifact on its destination.
+WASI targets are [experimental](../building-and-deploying/wasm-container.md). To build for another operating system or processor, add `--platform` (for example `--target native --platform linux-aarch64`); see [Native builds](../building-and-deploying/native-builds.md#build-for-another-platform). See the [CLI reference](../reference/cli.md) and [target guides](../index.md#targets), and test each artifact on its destination.
