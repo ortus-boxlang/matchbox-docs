@@ -123,6 +123,11 @@
 	<url><loc>https://matchbox.boxlang.io/reference/language/sets/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/modules/shipping-modules/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/examples/aws_lambda_single_file/README/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/sockets/cookbook/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/sockets/errors/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/sockets/reference/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/sockets/tls/index.html</loc></url>
+	<url><loc>https://matchbox.boxlang.io/sockets/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/structs/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/language/templates-bxm/index.html</loc></url>
 	<url><loc>https://matchbox.boxlang.io/reference/jdbc/transactions/index.html</loc></url>
