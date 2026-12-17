@@ -542,7 +542,7 @@ const CATEGORY_OVERRIDES = {
   // i18n
   lsnumberformat: 'i18n', lsisnumeric: 'i18n', currencyformat: 'i18n', iscurrency: 'i18n', parsecurrency: 'i18n',
   // http
-  http: 'http', soap: 'http', getlocalhostip: 'http',
+  http: 'http', soap: 'http', getlocalhostip: 'http', socketnew: 'http',
   // system
   echo: 'system-and-cli', writeoutput: 'system-and-cli', exit: 'system-and-cli', sleep: 'system-and-cli', createguid: 'system-and-cli',
   createuuid: 'system-and-cli', createobject: 'system-and-cli', systemexecute: 'system-and-cli', systemoutput: 'system-and-cli',
@@ -712,6 +712,7 @@ const OBJECTS = {
   WorkerObject: { label: 'Worker', gate: 'server', notWasm: true },
   ExecutorObject: { label: 'Executor', gate: 'always' },
   ThreadObject: { label: 'Thread', gate: 'always' },
+  SocketObject: { label: 'Socket', gate: 'bif-socket', notWasm: true },
   SoapClient: { label: 'Soap', gate: 'always' },
   BxQuery: { label: 'Query', gate: 'bif-datasource' },
   WebNamespace: { label: 'web', gate: 'server' },
@@ -1164,6 +1165,7 @@ const DESCRIPTIONS = {
   "sleep": "Pauses the program for the given number of milliseconds.",
   "slugify": "Converts text to a URL slug.",
   "snakecase": "Converts text to snake_case.",
+  "socketnew": "Creates a unix, tcp or udp socket, optionally with TLS. See [Sockets](../../sockets.md).",
   "soap": "Returns a client object for a WSDL URL. The client only has the methods getOperations and getStatistics, and getOperations always returns add, subtract, multiply and divide whatever the URL.",
   "spanexcluding": "Returns the leading characters that are not in the given set.",
   "spanincluding": "Returns the leading characters that are all in the given set.",

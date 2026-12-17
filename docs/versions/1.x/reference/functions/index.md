@@ -39,14 +39,14 @@ Function names are not case sensitive; the pages show the usual spelling.
 | [Sets](sets.md) | 20 | 15 |
 | [Cache and Watchers](cache-and-watchers.md) | 16 |  |
 | [Locales and Currency](i18n.md) | 13 | 1 |
-| [HTTP and Network](http.md) | 3 |  |
+| [HTTP and Network](http.md) | 4 |  |
 | [ESP32](esp32.md) | 29 |  |
 | [Native Object Methods](objects.md) | 534 |  |
 | [Member functions](members.md) | 363 | |
 
 ## Counts
 
-- Global functions: 649. 582 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
+- Global functions: 650. 583 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
 - ESP32 firmware functions: 29 (included in the global count above).
 - Member functions on built-in types: 363.
 - Native object methods: 534.
@@ -63,7 +63,7 @@ Other features change behavior without adding functions:
 
 ## Not available in the browser playground
 
-145 of the 649 global functions are not available in the playground build: the gated functions, including the ESP32 functions and the TUI classes. Common examples are `hash`, `encrypt`, `fileRead`, `directoryList`, `http`, `queryNew`, `queryExecute`, `cliRead` and `exit`. Member functions whose target function is gated are unavailable there too, for example `string.hash( ... )`.
+146 of the 650 global functions are not available in the playground build: the gated functions, including the ESP32 functions and the TUI classes. Common examples are `hash`, `encrypt`, `fileRead`, `directoryList`, `http`, `queryNew`, `queryExecute`, `cliRead` and `exit`. Member functions whose target function is gated are unavailable there too, for example `string.hash( ... )`.
 
 ## Prelude functions called as members
 
