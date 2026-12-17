@@ -17,6 +17,7 @@ matchbox [options] [file or directory] [script arguments]
 | `matchbox` | Start the REPL. |
 | `matchbox app.bxs` | Run a script. |
 | `matchbox page.bxm` | Run a template. |
+| `matchbox module:<name> args` | Run a module's `ModuleConfig.main( args )`. See [Running a Module](../modules/running-modules.md). |
 | `matchbox app.bxb` | Run compiled bytecode. |
 | `matchbox --eval 'println(1 + 2);'` | Run a short expression or script. |
 | `matchbox --build app.bxs` | Write bytecode to `app.bxb`. |

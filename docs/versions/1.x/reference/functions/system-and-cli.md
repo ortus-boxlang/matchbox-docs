@@ -6,7 +6,7 @@ icon: phosphor-duotone:terminal-window
 order: 10
 ---
 
-Output, runtime information, process execution, command-line input, Java interop and TUI classes. 75 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
+Output, runtime information, process execution, command-line input, Java interop and TUI classes. 78 entries. This page is generated from the MatchBox source; see the [function reference index](index.md) for how to read the tables and what each gate means.
 
 | Function | Forms | Gate | Notes |
 | --- | --- | --- | --- |
@@ -66,6 +66,9 @@ Output, runtime information, process execution, command-line input, Java interop
 | `schedulerNew` | `schedulerNew( name, timezone = "", force = false )` | always |  |
 | `schedulerStart` | `schedulerStart( className, name = "", force = false )` | always |  |
 | `schedulerStats` | `schedulerStats( ... )` | always |  |
+| `sessionInvalidate` | `sessionInvalidate( ... )` | always |  |
+| `sessionRotate` | `sessionRotate( ... )` | always |  |
+| `sessionStartTime` | `sessionStartTime( ... )` | always |  |
 | `sleep` | `sleep( ... )` | always | Pauses the program for the given number of milliseconds. |
 | `systemCacheClear` | `systemCacheClear( ... )` | always |  |
 | `systemExecute` | `systemExecute( ... )` | always | Runs a program and returns a struct with output, error, exitCode, pid, terminated and timeout. It always fails with "systemExecute() is not supported on this target" on wasm and ESP32 targets. |

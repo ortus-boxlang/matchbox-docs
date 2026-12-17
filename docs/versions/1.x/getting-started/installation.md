@@ -7,9 +7,9 @@ icon: phosphor-duotone:download-simple
 
 MatchBox publishes one full CLI per supported operating system and architecture, with the VM, compiler, REPL, built-in webroot server, and embedded cross-platform runners. Running ordinary BoxLang code does not require a JVM.
 
-## Install with MVM
+## Install with install-matchbox
 
-[MatchBox Version Manager (MVM)](https://github.com/ortus-boxlang/matchbox-quick-installer) installs stable versions side by side and manages a rolling snapshot installation.
+`install-matchbox` is the quick installer for [MatchBox](https://matchbox.boxlang.io) (RUST), the counterpart of BoxLang's `install-boxlang`. It installs the MatchBox runtime, the MatchBox Version Manager (`mvm`) and the module manager (`mx-module`), for your user or system wide.
 
 ### Linux and macOS
 
@@ -23,7 +23,49 @@ curl -fsSL https://raw.githubusercontent.com/ortus-boxlang/matchbox-quick-instal
 irm https://raw.githubusercontent.com/ortus-boxlang/matchbox-quick-installer/main/install/install.ps1 | iex
 ```
 
-Review the installer before executing it, then follow its shell/PATH instructions and open a new terminal if needed.
+Review the installer before executing it, then follow its shell/PATH instructions and open a new terminal if needed. On a terminal it asks where to install and which version. The installer is saved next to MVM, so you can run it again later as `install-matchbox`:
+
+```sh
+install-matchbox                 # the latest stable release, for your user
+install-matchbox snapshot        # the rolling development build
+install-matchbox 1.2.3           # an exact version
+sudo install-matchbox --system   # system wide, for every user
+install-matchbox --force         # reinstall
+install-matchbox --check-update  # is a newer release out?
+install-matchbox --uninstall     # remove MVM, mx-module and the installed versions
+```
+
+To pass options through `curl`, use `bash -s --`, for example `curl -fsSL <installer URL> | sudo bash -s -- --system snapshot`.
+
+| Option | Meaning |
+| --- | --- |
+| `[version]` | `latest` (default), `snapshot`, or an exact version |
+| `--system` | Install for every user. Needs `sudo` on Linux and macOS and an administrator PowerShell on Windows. Running as root picks it by default. |
+| `--user` | Install for the current user, even as root |
+| `--force` | Reinstall an installed version |
+| `--keep-existing` | Exit cleanly when MatchBox is already installed |
+| `--without-runtime` | Install MVM and mx-module only |
+| `--uninstall`, `--check-update` | Remove the installation, or compare it with the newest release |
+| `--yes`, `-y`, `--non-interactive` | No prompts: use the recommended answers and install missing requirements |
+| `--verbose` | Show the output of every step |
+
+### Where things are installed
+
+| | User install | System install |
+| --- | --- | --- |
+| MVM, mx-module and MatchBox versions | `~/.mvm` (`MVM_HOME`) | `/usr/local/mvm` (`MVM_INSTALL_HOME`); `C:\MatchBox` on Windows |
+| Commands | `~/.mvm/bin`, added to `PATH` by the shell initialization | Wrappers in `/usr/local/bin`; the Machine `PATH` on Windows |
+| Runtime home (modules and settings) | `~/.matchbox` (`MATCHBOX_HOME`) | `~/.matchbox` for each user |
+
+A system install also writes `/etc/profile.d/matchbox.sh`, which puts each user's module launcher folder on their `PATH`.
+
+### Requirements
+
+MatchBox needs no Java and no other runtime. The Linux and macOS installer needs `curl` or `wget`; with `--yes`, or after you agree at the prompt, it installs a missing `curl` through `apt`, `dnf`, `yum`, `pacman`, `zypper` or `brew`. Linux binaries are linked against glibc, so Alpine and other musl systems are not supported. The Windows installer needs only PowerShell.
+
+## MatchBox Version Manager (MVM)
+
+[MVM](https://github.com/ortus-boxlang/matchbox-quick-installer) installs stable versions side by side and manages a rolling snapshot installation. `install-matchbox` installs it for you.
 
 ### Select a MatchBox version
 
@@ -49,7 +91,7 @@ Use `latest` for the latest stable release, `snapshot` for the rolling developme
 
 ## Direct CLI installation
 
-The direct MatchBox installer prompts for stable or snapshot and installs a single CLI outside MVM's version management. Unlike MVM, these scripts do not currently verify published checksums.
+The direct MatchBox installer prompts for stable or snapshot and installs a single CLI to `/usr/local/bin` (it needs `sudo`), outside MVM's version management. Prefer `install-matchbox`, which also offers user installs. Unlike MVM, these scripts do not currently verify published checksums.
 
 ### Linux and macOS
 
