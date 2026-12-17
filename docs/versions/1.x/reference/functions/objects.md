@@ -188,7 +188,7 @@ Created by stringBuilderNew. The append method returns the builder, so calls can
 
 Gate: always. 12 methods.
 
-`getId`, `getName`, `getpriority`, `getState`, `interrupt`, `interrupted`, `isAlive`, `isdaemon`, `isInterrupted`, `isvirtual`, `join`, `threadId`
+`getId`, `getName`, `getPriority`, `getState`, `interrupt`, `interrupted`, `isAlive`, `isDaemon`, `isInterrupted`, `isVirtual`, `join`, `threadId`
 
 ## TimeUnit
 
