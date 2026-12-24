@@ -59,6 +59,14 @@ To pass options through `curl`, use `bash -s --`, for example `curl -fsSL <insta
 
 A system install also writes `/etc/profile.d/matchbox.sh`, which puts each user's module launcher folder on their `PATH`.
 
+### Shell completions
+
+`install-matchbox` installs tab completion for `mx-module` and `install-matchbox` in Bash, Zsh, Fish (and PowerShell on Windows), next to the ones for `mvm`. They complete commands, flags, the version channels, and your installed modules (`mx-module remove` and `update`, aware of `--local`). `mvm update` refreshes them.
+
+### What the installer shows
+
+On a terminal the installer shows the plan, asks where to install and which version, and runs each step with a spinner and a real download percentage. If MatchBox is already installed it offers to install over it, keep it, or uninstall. Each step is logged to a file that is deleted on success and kept, with its path, when something fails; `--verbose` prints every step's output.
+
 ### Requirements
 
 MatchBox needs no Java and no other runtime. The Linux and macOS installer needs `curl` or `wget`; with `--yes`, or after you agree at the prompt, it installs a missing `curl` through `apt`, `dnf`, `yum`, `pacman`, `zypper` or `brew`. Linux binaries are linked against glibc, so Alpine and other musl systems are not supported. The Windows installer needs only PowerShell.
