@@ -67,6 +67,10 @@ A system install also writes `/etc/profile.d/matchbox.sh`, which puts each user'
 
 On a terminal the installer shows the plan, asks where to install and which version, and runs each step with a spinner and a real download percentage. If MatchBox is already installed it offers to install over it, keep it, or uninstall. Each step is logged to a file that is deleted on success and kept, with its path, when something fails; `--verbose` prints every step's output.
 
+### Verified downloads
+
+The installer checks every file it downloads, the way `bvm` does for BoxLang. Each release publishes an `<asset>.sha-256` file next to `mvm`, `mx-module` and the completion files. The installer, and `mvm update`, compare the SHA-256 of the download with it. A mismatch deletes the file and stops the install. If a release has no `.sha-256` file for an asset, you get a note and the install continues. The check uses `sha256sum` or `shasum` on Linux and macOS, and `Get-FileHash` on Windows.
+
 ### Requirements
 
 MatchBox needs no Java and no other runtime. The Linux and macOS installer needs `curl` or `wget`; with `--yes`, or after you agree at the prompt, it installs a missing `curl` through `apt`, `dnf`, `yum`, `pacman`, `zypper` or `brew`. Linux binaries are linked against glibc, so Alpine and other musl systems are not supported. The Windows installer needs only PowerShell.
