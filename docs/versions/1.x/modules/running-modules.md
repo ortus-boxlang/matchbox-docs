@@ -58,10 +58,14 @@ mx-module remove bx-markdown --force
 | `--local` | Use `./boxlang_modules` instead of `MATCHBOX_HOME/modules`. |
 | Dependencies | A module's `box.json` `dependencies` install as nested modules inside the module's own `modules/` folder. |
 | Source | [ForgeBox](https://forgebox.io). `MX_FORGEBOX_API` points mx-module at another API. |
+| Names | Module names, versions and launcher names must be plain names. A path such as `../bin` is refused, and a launcher name that is a path is ignored. |
+| Updates | `update` downloads and unpacks the new version first and replaces the installed one only when that worked. It only offers newer versions, so a newer snapshot is not downgraded. |
 
 ### Launchers
 
 When a module's `box.json` declares `boxlang.executable`, `mx-module install` writes a launcher with that name in `~/.matchbox/bin` (`./boxlang_modules/.bin` with `--local`). The launcher runs `matchbox module:<moduleName> "$@"`:
+
+Launchers need a MatchBox build with module entry points, which MatchBox 0.13.0 does not have. `install-matchbox` tells you when the runtime it installed cannot run them and offers `install-matchbox snapshot`.
 
 ```json
 {

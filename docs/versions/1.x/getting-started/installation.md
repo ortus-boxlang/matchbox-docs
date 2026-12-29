@@ -69,7 +69,7 @@ On a terminal the installer shows the plan, asks where to install and which vers
 
 ### Verified downloads
 
-The installer checks every file it downloads, the way `bvm` does for BoxLang. Each release publishes an `<asset>.sha-256` file next to `mvm`, `mx-module` and the completion files. The installer, and `mvm update`, compare the SHA-256 of the download with it. A mismatch deletes the file and stops the install. If a release has no `.sha-256` file for an asset, you get a note and the install continues. The check uses `sha256sum` or `shasum` on Linux and macOS, and `Get-FileHash` on Windows.
+The installer checks every file it downloads, the way `bvm` does for BoxLang. Each release publishes an `<asset>.sha-256` file next to `mvm`, `mx-module` and the completion files. The installer, and `mvm update`, compare the SHA-256 of the download with it. A mismatch deletes the file and stops the install. If a release has no `.sha-256` file for an asset (a 404), you get a note and the install continues. Any other failure to fetch it, such as a timeout or a server error, stops the install, so a checksum that is temporarily unavailable never turns the check off. The check uses `sha256sum` or `shasum` on Linux and macOS, and `Get-FileHash` on Windows.
 
 ### Requirements
 
