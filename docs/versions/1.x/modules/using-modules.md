@@ -8,13 +8,13 @@ MatchBox finds modules before your program starts. There are no imports to write
 
 ## Install a module
 
-Install modules from [ForgeBox](https://forgebox.io) into your project's `boxlang_modules/` folder:
+Install modules from [ForgeBox](https://forgebox.io) with `mx-module`, the module manager that `install-matchbox` installs next to [MatchBox](https://matchbox.boxlang.io) (RUST). A project install goes into your project's `boxlang_modules/` folder:
 
 ```sh
-bx-module install bx-matchbox-std --local
+mx-module install bx-matchbox-std --local
 ```
 
-`--local` installs into `./boxlang_modules/`. You can also unzip a module package into that folder yourself. Each module lives in its own folder:
+`--local` installs into `./boxlang_modules/`; without it, modules go to `~/.matchbox/modules` (`MATCHBOX_HOME`), which MatchBox reads at start. See [Running a Module](running-modules.md) for `mx-module remove`, `list`, `outdated`, `update` and launchers. You can also unzip a module package into that folder yourself. Each module lives in its own folder:
 
 ```text
 my-app/
@@ -44,10 +44,11 @@ MatchBox collects modules from these places. For the same module, an earlier sou
 | `matchbox.toml` | `[modules.<name>]` entries with a `path` |
 | `boxlang_modules/` | Every package folder in the project |
 | `modulesDirectory` | Extra folders listed in `boxlang.json` |
+| `MATCHBOX_HOME/modules/` | Shared modules (default `~/.matchbox/modules`), where `mx-module install` puts them |
 | `BOXLANG_HOME/modules/` | Shared modules, when the `BOXLANG_HOME` environment variable is set |
 
 !!! note "Shared modules"
-    `bx-module install` without `--local` installs into `~/.boxlang/modules`. MatchBox reads that folder only when `BOXLANG_HOME` is set, for example `export BOXLANG_HOME=~/.boxlang`.
+    BoxLang's `bx-module install` without `--local` installs into `~/.boxlang/modules`. MatchBox reads that folder only when `BOXLANG_HOME` is set, for example `export BOXLANG_HOME=~/.boxlang`.
 
 ## Select a module folder
 

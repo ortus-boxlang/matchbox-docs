@@ -211,6 +211,7 @@
     "path": "modules/index.md",
     "children": [
       "modules/using-modules.md",
+      "modules/running-modules.md",
       "modules/getting-started.md",
       "modules/module-descriptor.md",
       "modules/lifecycle.md",

@@ -31,7 +31,7 @@ Function names are not case sensitive; the pages show the usual spelling.
 | [Lists](lists.md) | 35 | 37 |
 | [Queries and Datasources](queries-and-datasources.md) | 43 | 9 |
 | [Types and Decisions](types-and-decisions.md) | 36 | 13 |
-| [System and CLI](system-and-cli.md) | 75 | 1 |
+| [System and CLI](system-and-cli.md) | 78 | 1 |
 | [Files and I/O](files-and-io.md) | 46 |  |
 | [JSON, YAML, TOML and XML](data-formats.md) | 27 | 17 |
 | [Encoding and Crypto](encoding-and-crypto.md) | 18 | 7 |
@@ -46,7 +46,7 @@ Function names are not case sensitive; the pages show the usual spelling.
 
 ## Counts
 
-- Global functions: 650. 583 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
+- Global functions: 653. 586 are native Rust functions, 52 are written in BoxLang (the prelude), 0 exist in both, 3 are handled by the compiler (println, print and echo; echo also exists as a native function) and 12 are TUI class names.
 - ESP32 firmware functions: 29 (included in the global count above).
 - Member functions on built-in types: 363.
 - Native object methods: 534.
@@ -63,7 +63,7 @@ Other features change behavior without adding functions:
 
 ## Not available in the browser playground
 
-146 of the 650 global functions are not available in the playground build: the gated functions, including the ESP32 functions and the TUI classes. Common examples are `hash`, `encrypt`, `fileRead`, `directoryList`, `http`, `queryNew`, `queryExecute`, `cliRead` and `exit`. Member functions whose target function is gated are unavailable there too, for example `string.hash( ... )`.
+146 of the 653 global functions are not available in the playground build: the gated functions, including the ESP32 functions and the TUI classes. Common examples are `hash`, `encrypt`, `fileRead`, `directoryList`, `http`, `queryNew`, `queryExecute`, `cliRead` and `exit`. Member functions whose target function is gated are unavailable there too, for example `string.hash( ... )`.
 
 ## Prelude functions called as members
 
